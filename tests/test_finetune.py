@@ -83,7 +83,7 @@ def test_finished_runs_are_not_repeated(tiny, tmp_path):
 def test_a_failed_run_is_logged_and_the_problem_is_clear(tiny, tmp_path):
     where = paths(tmp_path)
     tiny |= {"model": str(tmp_path / "missing"), "learning_rates": [1e-2]}
-    with pytest.raises(RuntimeError, match="every tuning run failed"):
+    with pytest.raises(RuntimeError, match="every tuning run failed(.|\n)*missing"):
         train_all(tiny, TWEETS, TWEETS, **where)
     assert [run["status"] for run in read_runs(where["log"])] == ["failed"]
 

@@ -60,3 +60,5 @@ What we chose, why, and what we rejected. Newest milestone last.
 | The same number of runs, seeds, epochs and tweets as hing-roberta | Keeps the comparison fair | A larger search for one of them |
 | Test that padding never changes a prediction | Models that read left to right can be confused by padding | Assuming it works |
 | Use 24 tweets in batches of 4 for the quick check, and clear unused memory after each step on a laptop | With 48 tweets in batches of 8, Qwen filled 8 GB of memory and each step took about a minute | Skipping the laptop check |
+| Recalculate values during training instead of storing them (`save_memory`) | The first Kaggle run failed. Measured on the real model, a batch of 32 with the longest tweets would need about 19 GB in half precision, and the GPU has 16 GB | Smaller batches: would differ from hing-roberta |
+| The quick check on a GPU also tries the largest real batch | The first version used only small batches, so it passed and the full run then failed | Checking small batches only |

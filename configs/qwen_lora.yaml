@@ -11,6 +11,7 @@ epochs: 4
 batch_size: 32
 warmup: 0.1
 weight_decay: 0.01
+save_memory: true      # without this, a batch with a long tweet does not fit on a 16 GB GPU
 max_length: 192       # in Qwen tokens; no training or validation tweet is longer
 
 lora:

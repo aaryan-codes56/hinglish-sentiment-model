@@ -8,6 +8,7 @@ unfinished one continues from its last checkpoint.
 """
 
 import argparse
+import gc
 import shutil
 import tempfile
 import time
@@ -108,6 +109,9 @@ def training_arguments(config: dict, settings: dict, seed: int, folder: Path):
         per_device_eval_batch_size=64,
         warmup_steps=config["warmup"],  # below 1 means a share of all steps
         weight_decay=config["weight_decay"],
+        # Recalculate values on the way back instead of storing them all: slower, far less memory.
+        activation_checkpointing=config.get("save_memory", False),
+        activation_checkpointing_kwargs={"use_reentrant": False},
         fp16=gpu,  # half-size numbers: faster, and enough precision for training
         dataloader_pin_memory=gpu,
         # On a laptop, hand unused memory back after every step so it does not pile up.
@@ -144,6 +148,8 @@ def train_once(
         "versions": {"torch": torch.__version__, "transformers": transformers.__version__},
     }
     start = time.perf_counter()
+    gc.collect()  # let go of the previous run's model before loading the next one
+    torch.cuda.empty_cache()
     try:
         set_seed(seed)  # also decides the starting weights of the new layer
         tokenizer = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"])
@@ -164,6 +170,7 @@ def train_once(
         last = get_last_checkpoint(str(checkpoints)) if checkpoints.exists() else None
         trainer.train(resume_from_checkpoint=last)
         history = [e["eval_macro_f1"] for e in trainer.state.log_history if "eval_macro_f1" in e]
+        losses = [e["loss"] for e in trainer.state.log_history if "loss" in e]
         logits = trainer.predict(trainer.eval_dataset).predictions
         trainer.save_model(str(Path(output) / "models" / name))
     except Exception as error:  # a failed run is logged, not hidden
@@ -174,6 +181,7 @@ def train_once(
         "status": "ok",
         "macro_f1": macro_f1(validation["label"].to_numpy(), predictions),
         "macro_f1_by_epoch": history,
+        "loss_by_epoch": losses,
         "seconds": round(time.perf_counter() - start, 1),
     }
     return run | result, predictions.tolist()
@@ -206,8 +214,9 @@ def train_all(
     first_seed = config["seeds"][0]
     for learning_rate in config["learning_rates"]:
         train_if_needed({"learning_rate": learning_rate}, first_seed)
-    if not any(run["model"] == name and run["status"] == "ok" for run in read_runs(log)):
-        raise RuntimeError(f"{name}: every tuning run failed, see {log}")
+    runs = [run for run in read_runs(log) if run["model"] == name]
+    if not any(run["status"] == "ok" for run in runs):
+        raise RuntimeError(f"{name}: every tuning run failed. Last error:\n{runs[-1]['error']}")
     best = best_run(read_runs(log), name)["settings"]
     for learning_rate in config["learning_rates"]:
         if learning_rate != best["learning_rate"]:  # free the disk space, about 1 GB each
@@ -220,17 +229,46 @@ def train_all(
             shutil.copy(saved(best, seed), Path(predictions) / f"{name}-seed{seed}.csv")
 
 
-def run_trial(config: dict, train: pd.DataFrame) -> None:
-    """Train and test on the same few tweets. A working setup should learn them by heart."""
-    trial = config["trial"]
-    few = train.sample(trial["tweets"], random_state=config["seeds"][0])
+def longest(frame: pd.DataFrame, tokenizer, count: int) -> pd.DataFrame:
+    """The `count` tweets with the most tokens."""
+    lengths = [len(tokens) for tokens in tokenizer(frame["text"].tolist())["input_ids"]]
+    return frame.iloc[np.argsort(lengths)[-count:]]
+
+
+def run_trial(
+    config: dict, train: pd.DataFrame, validation: pd.DataFrame, check_largest_batch: bool
+) -> None:
+    """Quick checks before a long run: does training work, and does the largest batch fit?"""
+    trial, seed = config["trial"], config["seeds"][0]
     settings = {"learning_rate": trial["learning_rate"]}
+
+    # Train and test on the same few tweets. A working setup should learn them by heart.
+    few = train.sample(trial["tweets"], random_state=seed)
     with tempfile.TemporaryDirectory() as folder:
-        run, _ = train_once(config | trial, settings, config["seeds"][0], few, few, Path(folder))
+        run, _ = train_once(config | trial, settings, seed, few, few, Path(folder))
     print(run)
-    if run["status"] != "ok" or run["macro_f1"] < 0.9:
+    if run["status"] != "ok":
+        raise SystemExit(f"Trial failed: {run['error']}")
+    if run["macro_f1"] < 0.9:
         raise SystemExit("Trial failed: the model could not memorise a few tweets.")
-    print(f"Trial passed: macro F1 {run['macro_f1']:.2f} on the {len(few)} tweets it trained on.")
+    print(
+        f"Memorised {len(few)} tweets: macro F1 {run['macro_f1']:.2f} on the tweets it trained on."
+    )
+
+    if check_largest_batch:  # one step with the longest tweets, at the real batch size
+        tokenizer = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"])
+        big = longest(train, tokenizer, config["batch_size"])
+        big_validation = longest(validation, tokenizer, 64)
+        with tempfile.TemporaryDirectory() as folder:
+            run, _ = train_once(
+                config | {"epochs": 1}, settings, seed, big, big_validation, Path(folder)
+            )
+        if run["status"] != "ok":
+            raise SystemExit(f"Trial failed on the largest batch: {run['error']}")
+        if torch.cuda.is_available():
+            print(f"Most GPU memory used: {torch.cuda.max_memory_allocated() / 2**30:.1f} GB")
+        print("The largest batch fits.")
+    print("Trial passed.")
 
 
 def main() -> None:
@@ -247,7 +285,7 @@ def main() -> None:
     held_out = [validation, splits["test"]]
     train = without_near_copies(splits["train"], held_out, **data_config["near_copies"])
     if options.trial:
-        run_trial(config, train)
+        run_trial(config, train, validation, check_largest_batch=torch.cuda.is_available())
         return
     if not torch.cuda.is_available():
         raise SystemExit("The full run needs an NVIDIA GPU. Use --trial on a laptop.")

@@ -11,7 +11,15 @@ from transformers import (
 )
 
 from mizaaj.data import load_config
-from mizaaj.finetune import load_model, load_trained, train_once, trainable_share
+from mizaaj.finetune import (
+    load_model,
+    load_trained,
+    longest,
+    run_trial,
+    train_once,
+    trainable_share,
+    training_arguments,
+)
 
 TWEETS = pd.DataFrame(
     {"text": ["bura", "yaar theek", "bahut hi acha yaar"] * 8, "label": [0, 1, 2] * 8}
@@ -110,6 +118,48 @@ def test_training_learns_and_the_saved_model_gives_the_same_answers(config, tmp_
             **tokenizer(TWEETS["text"].tolist(), padding=True, return_tensors="pt")
         ).logits
     assert logits.argmax(dim=1).tolist() == predictions
+
+
+def test_saving_memory_is_switched_on_for_the_real_run(config, tmp_path):
+    arguments = training_arguments(config, {"learning_rate": 1e-4}, 1, tmp_path)
+    assert arguments.activation_checkpointing
+
+
+def test_saving_memory_does_not_change_what_is_learned(config, tmp_path):
+    config["lora"] = config["lora"] | {"lora_dropout": 0.0}
+    normal, saving = (
+        train_once(
+            config | {"save_memory": save_memory},
+            {"learning_rate": 1e-3},
+            1,
+            TWEETS,
+            TWEETS,
+            tmp_path / str(save_memory),
+        )[0]
+        for save_memory in (False, True)
+    )
+    assert normal["status"] == saving["status"] == "ok", (normal, saving)
+    assert saving["loss_by_epoch"] == pytest.approx(normal["loss_by_epoch"], rel=1e-3)
+
+
+def test_longest_picks_the_tweets_with_the_most_tokens(config):
+    tokenizer = AutoTokenizer.from_pretrained(config["model"])
+    assert set(longest(TWEETS, tokenizer, 8)["text"]) == {"bahut hi acha yaar"}
+
+
+def test_trial_also_tries_the_largest_batch(config, capsys):
+    config["trial"] = {"tweets": 12, "epochs": 6, "batch_size": 4, "learning_rate": 1e-2}
+    run_trial(config, TWEETS, TWEETS, check_largest_batch=True)
+    assert "The largest batch fits" in capsys.readouterr().out
+
+
+def test_trial_stops_and_says_why_if_the_largest_batch_fails(config, monkeypatch):
+    import mizaaj.finetune
+
+    failed = {"status": "failed", "error": "OutOfMemoryError: too big"}
+    monkeypatch.setattr(mizaaj.finetune, "train_once", lambda *_, **__: (failed, None))
+    with pytest.raises(SystemExit, match="too big"):
+        run_trial(config, TWEETS, TWEETS, check_largest_batch=True)
 
 
 # ---- Your piece: skipped until you write trainable_share(). ----
