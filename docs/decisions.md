@@ -59,3 +59,4 @@ What we chose, why, and what we rejected. Newest milestone last.
 | Higher learning rates than hing-roberta (1e-4 to 4e-4) | Only the small new pieces learn, and they start with no effect | The same rates |
 | The same number of runs, seeds, epochs and tweets as hing-roberta | Keeps the comparison fair | A larger search for one of them |
 | Test that padding never changes a prediction | Models that read left to right can be confused by padding | Assuming it works |
+| Use 24 tweets in batches of 4 for the quick check, and clear unused memory after each step on a laptop | With 48 tweets in batches of 8, Qwen filled 8 GB of memory and each step took about a minute | Skipping the laptop check |

@@ -110,6 +110,8 @@ def training_arguments(config: dict, settings: dict, seed: int, folder: Path):
         weight_decay=config["weight_decay"],
         fp16=gpu,  # half-size numbers: faster, and enough precision for training
         dataloader_pin_memory=gpu,
+        # On a laptop, hand unused memory back after every step so it does not pile up.
+        torch_empty_cache_steps=None if gpu else 1,
         eval_strategy="epoch",
         save_strategy="epoch",
         save_total_limit=1,
