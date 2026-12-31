@@ -1,0 +1,29 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/mizaaj-wordmark-dark.svg">
+  <img src="assets/logo/mizaaj-wordmark.svg" alt="Mizaaj" width="360">
+</picture>
+
+**Can a small model we train ourselves match a large general model at reading the mood of Hinglish, and at what speed and cost?**
+
+*Mizaaj* (मिज़ाज) means mood or temperament. The project labels Hinglish (Hindi in English letters, mixed with English) as negative, neutral or positive.
+
+**Status:** the data check is done. No models have been trained yet, so there are no results to report.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/). The dataset is a 1.5 MB download.
+
+```bash
+uv sync
+uv run pytest                    # tests, including the checks for data leakage
+uv run python -m mizaaj.report   # rebuilds reports/data_report.md
+```
+
+## Read more
+
+- [Data report](reports/data_report.md): what is in the dataset and what to watch out for
+- [Decisions](docs/decisions.md): what we chose, why, and what we rejected
+
+## Data credit
+
+[SentiMixHinglishClassification](https://huggingface.co/datasets/sameerchoudhary67/SentiMixHinglishClassification) (CC BY 4.0), a cleaned copy of the Hinglish data from [SemEval-2020 Task 9](https://aclanthology.org/2020.semeval-1.100/) (Patwa et al., 2020).

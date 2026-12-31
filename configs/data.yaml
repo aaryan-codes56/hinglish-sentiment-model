@@ -1,0 +1,12 @@
+dataset: sameerchoudhary67/SentiMixHinglishClassification
+revision: 7b718a867ecc87cce65a26344ef00c8abcf5a083  # exact version, so results can be rerun
+seed: 42
+
+near_copies:
+  ngram: 5          # compare tweets by overlapping 5-character pieces
+  threshold: 0.8    # chosen by reading training/validation pairs, never test pairs
+
+report:
+  examples_per_label: 3
+  language_sample: data/language_sample.csv
+  output: reports/data_report.md

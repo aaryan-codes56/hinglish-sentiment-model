@@ -1,0 +1,26 @@
+# Decisions
+
+What we chose, why, and what we rejected. Newest milestone last.
+
+## Before Milestone 1: changes to the original plan (2027-01-01)
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Name the project Mizaaj | It means "mood", and its spelling varies, like the text we study | Bhaav: already the name of a Hindi emotion dataset |
+| Gemini: send about 20 tweets per request on the full test set | About 300 requests cover two prompts, instead of about 6,000 | One tweet per request: about 12 days at 500 requests a day |
+| Check on validation data that batching does not change Gemini's answers. If it does, score every model on the same 500-tweet subset, keeping the original class mix | Batching could make Gemini look better or worse than it is | Assuming batching is harmless |
+| Time single-tweet Gemini requests separately | A batched request does not give a fair time per comment | Dividing batch time by 20 |
+| Do not rely on temperature 0 for Gemini. Repeat a validation sample three times and report how often answers change | Google's documentation says Gemini 3.5 Flash-Lite ignores the temperature setting | Setting it and assuming the answers are repeatable |
+| Compare models with the 95% interval of the paired difference | Two separate intervals can overlap even when the difference is real | "Overlapping intervals means no win" |
+| Choose the model to publish on validation scores | Choosing on test scores would be tuning on the test set | Choosing on test scores |
+| Report macro F1 and weighted F1 | The original competition ranked systems by weighted F1 | Macro F1 alone |
+
+## Milestone 1: data (2027-01-01)
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Pin the dataset to one exact version | The numbers stay the same if the authors update it | Always using the latest version |
+| Call two tweets near-copies at a similarity of 0.8 or more | We read training/validation pairs. Above 0.8 most were real copies; just below, many only shared a slogan or greeting | 0.7: removes more tweets that are merely similar |
+| Compare sets of 5-character pieces | Simple to explain, copes with small spelling edits, and a pair's score does not depend on other tweets | TF-IDF weights: scores shift whenever rows are removed |
+| Remove near-copies from training only | Validation and test must stay as published | Removing them from the test set |
+| Estimate the share of non-Hinglish tweets from a labelled random sample of 200 | Gives an unbiased estimate with an interval | A rule based on rare words: it also flagged real Hinglish with unusual spelling |
