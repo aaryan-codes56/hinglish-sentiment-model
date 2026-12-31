@@ -7,13 +7,46 @@ is only treated as real if its interval does not include 0.
 
 | Model | Macro F1 | 95% interval | Difference from baseline | Weighted F1 | Accuracy | F1 negative | F1 neutral | F1 positive | Invalid |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hing-roberta-seed42 | 0.678 | 0.662 to 0.695 | +0.060 (+0.043 to +0.078) | 0.672 | 0.676 | 0.724 | 0.584 | 0.726 | 0 |
+| hing-roberta-seed44 | 0.675 | 0.659 to 0.692 | +0.057 (+0.040 to +0.076) | 0.670 | 0.672 | 0.713 | 0.593 | 0.719 | 0 |
+| hing-roberta-seed43 | 0.670 | 0.654 to 0.686 | +0.052 (+0.035 to +0.070) | 0.665 | 0.667 | 0.705 | 0.585 | 0.719 | 0 |
 | baseline | 0.618 | 0.601 to 0.636 | reference | 0.615 | 0.614 | 0.628 | 0.551 | 0.675 | 0 |
 | most-common-label | 0.182 | 0.176 to 0.188 | -0.436 (-0.455 to -0.418) | 0.205 | 0.375 | 0.000 | 0.546 | 0.000 | 0 |
 
 These scores were used to choose settings, so they are slightly optimistic. The test split has not
 been used.
 
+## Average over seeds
+
+| Model | Seeds | Mean macro F1 | Standard deviation |
+| --- | --- | --- | --- |
+| hing-roberta | 3 | not written yet | not written yet |
+
 ## Which labels get confused
+
+### hing-roberta-seed42
+
+|  | said negative | said neutral | said positive | invalid |
+| --- | --- | --- | --- | --- |
+| true negative | 679 | 156 | 36 | 0 |
+| true neutral | 259 | 587 | 243 | 0 |
+| true positive | 67 | 179 | 697 | 0 |
+
+### hing-roberta-seed44
+
+|  | said negative | said neutral | said positive | invalid |
+| --- | --- | --- | --- | --- |
+| true negative | 650 | 182 | 39 | 0 |
+| true neutral | 238 | 619 | 232 | 0 |
+| true positive | 65 | 196 | 682 | 0 |
+
+### hing-roberta-seed43
+
+|  | said negative | said neutral | said positive | invalid |
+| --- | --- | --- | --- | --- |
+| true negative | 642 | 189 | 40 | 0 |
+| true neutral | 243 | 609 | 237 | 0 |
+| true positive | 64 | 194 | 685 | 0 |
 
 ### baseline
 
@@ -47,3 +80,8 @@ been used.
 | baseline | features=word+char, C=0.3 | 42 | ok | 0.618 |
 | baseline | features=word+char, C=1.0 | 42 | ok | 0.613 |
 | baseline | features=word+char, C=3.0 | 42 | ok | 0.597 |
+| hing-roberta | learning_rate=1e-05 | 42 | ok | 0.674 |
+| hing-roberta | learning_rate=2e-05 | 42 | ok | 0.678 |
+| hing-roberta | learning_rate=4e-05 | 42 | ok | 0.670 |
+| hing-roberta | learning_rate=2e-05 | 43 | ok | 0.670 |
+| hing-roberta | learning_rate=2e-05 | 44 | ok | 0.675 |

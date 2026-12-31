@@ -7,7 +7,7 @@
 
 *Mizaaj* (मिज़ाज) means mood or temperament. The project labels Hinglish (Hindi in English letters, mixed with English) as negative, neutral or positive.
 
-**Status:** the data check and the simple baseline are done. Fine-tuning comes next. Scores so far are on validation data only: see the [validation results](results/validation.md).
+**Status:** the data check, the simple baseline and hing-roberta are done. A small Qwen model with LoRA comes next. Scores so far are on validation data only: see the [validation results](results/validation.md).
 
 ## Run it
 
