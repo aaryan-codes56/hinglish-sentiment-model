@@ -77,3 +77,7 @@ These rules were written before any request was sent.
 | Missing, unknown or double answers count as wrong, and are not asked again | Asking again until it works would flatter Gemini | Retrying bad answers |
 | Turn off the library's hidden retries and count every attempt | By default it sends a failed request up to 5 times, which can use up the daily quota | The default |
 | Thinking level "minimal" | It is the model's default, and Google suggests it for classification | Higher levels: slower, and they cost more |
+
+After the run: the batching rule was met, so the final test sends 20 tweets per request. The
+prompts that go to the final test are `few-shot-24` and `zero-shot-short`. The numbers are in
+[results/gemini_validation.md](../results/gemini_validation.md).
