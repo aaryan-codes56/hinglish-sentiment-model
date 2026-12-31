@@ -2,6 +2,7 @@
 
 import pandas as pd
 import pytest
+import torch
 from tokenizers import Tokenizer, models, pre_tokenizers
 from transformers import (
     PreTrainedTokenizerFast,
@@ -25,6 +26,7 @@ def tiny(tmp_path):
     PreTrainedTokenizerFast(
         tokenizer_object=tokenizer, pad_token="<pad>", unk_token="<unk>", cls_token="<s>"
     ).save_pretrained(folder)
+    torch.manual_seed(0)  # the same starting weights every time
     shape = {"hidden_size": 16, "num_hidden_layers": 1, "num_attention_heads": 2}
     XLMRobertaForMaskedLM(
         XLMRobertaConfig(vocab_size=len(words), intermediate_size=16, pad_token_id=1, **shape)

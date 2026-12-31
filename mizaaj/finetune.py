@@ -18,7 +18,9 @@ import pandas as pd
 import torch
 import transformers
 from datasets import Dataset
+from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import (
+    AutoConfig,
     AutoModelForSequenceClassification,
     AutoTokenizer,
     Trainer,
@@ -44,19 +46,51 @@ def device_name() -> str:
     return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
-def load_model(config: dict):
-    """The pretrained model with a new, untrained layer on top that outputs three scores."""
+def load_model(config: dict, tokenizer):
+    """The pretrained model with a new, untrained layer on top that outputs three scores.
+
+    With a `lora` section in the settings, the pretrained weights are frozen and small
+    trainable pieces are added beside the listed layers.
+    """
+    # Some models also read images. This keeps only the part that reads text.
+    shape = AutoConfig.from_pretrained(
+        config["model"], revision=config["revision"]
+    ).get_text_config()
+    shape.id2label = dict(enumerate(LABELS))
+    shape.label2id = {label: number for number, label in enumerate(LABELS)}
+    shape.pad_token_id = tokenizer.pad_token_id
     model = AutoModelForSequenceClassification.from_pretrained(
         config["model"],
         revision=config["revision"],
-        num_labels=len(LABELS),
-        id2label=dict(enumerate(LABELS)),
-        label2id={label: number for number, label in enumerate(LABELS)},
-        dtype=torch.float32,
+        config=shape,
+        dtype=getattr(torch, config.get("dtype", "float32")),
     )
     if config.get("freeze_embeddings"):
         model.get_input_embeddings().requires_grad_(False)
+    if "lora" in config:
+        model = get_peft_model(model, LoraConfig(task_type="SEQ_CLS", **config["lora"]))
     return model
+
+
+def load_trained(config: dict, folder: str | Path):
+    """Load a model saved by train_once, ready to make predictions, and its tokenizer."""
+    tokenizer = AutoTokenizer.from_pretrained(folder)
+    if "lora" in config:  # only the small pieces were saved; add them to the original model
+        plain = {key: value for key, value in config.items() if key != "lora"}
+        model = PeftModel.from_pretrained(load_model(plain, tokenizer), str(folder))
+    else:
+        model = AutoModelForSequenceClassification.from_pretrained(folder)
+    return model.eval(), tokenizer
+
+
+def trainable_share(model: torch.nn.Module) -> float:
+    """The share of the model's weights that training can change, from 0 to 1.
+
+    YOUR PIECE FOR MILESTONE 4. model.parameters() gives every block of weights.
+    block.numel() is how many numbers are in it, and block.requires_grad says whether
+    training can change it. The hand calculation is in tests/test_lora.py.
+    """
+    raise NotImplementedError
 
 
 def tokenize(frame: pd.DataFrame, tokenizer, max_length: int) -> Dataset:
@@ -111,8 +145,11 @@ def train_once(
     try:
         set_seed(seed)  # also decides the starting weights of the new layer
         tokenizer = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"])
+        model = load_model(config, tokenizer)
+        run["trainable_weights"] = model.num_parameters(only_trainable=True)
+        run["all_weights"] = model.num_parameters()
         trainer = Trainer(
-            model=load_model(config),
+            model=model,
             args=training_arguments(config, settings, seed, checkpoints),
             train_dataset=tokenize(train, tokenizer, config["max_length"]),
             eval_dataset=tokenize(validation, tokenizer, config["max_length"]),

@@ -48,3 +48,14 @@ What we chose, why, and what we rejected. Newest milestone last.
 | Before the full run, check that the model can memorise 48 tweets | If it cannot, something is broken, and we find out in minutes | Finding out after hours of GPU time |
 | Freeze the word embeddings in that check only | They hold most of the weights, and the laptop has 8 GB of memory | Freezing them in the full run |
 | Use one GPU on Kaggle | Splitting batches over two GPUs changes the training slightly | Using both T4s for one run |
+
+## Milestone 4: Qwen with LoRA (2027-01-01)
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Qwen3.5-0.8B-Base | Its text part supports classification in `transformers` 5.27.1, and its licence is Apache 2.0 | Qwen3-0.6B: older, kept as a fallback |
+| Load only the part that reads text | The published model also reads images, which we do not need | Loading all of it |
+| Put LoRA pieces on both kinds of attention and on the feed-forward layers | 18 of the 24 layers use the newer linear attention, with different layer names. The usual list (`q_proj`, `v_proj`) would miss them | Only the usual attention layers |
+| Higher learning rates than hing-roberta (1e-4 to 4e-4) | Only the small new pieces learn, and they start with no effect | The same rates |
+| The same number of runs, seeds, epochs and tweets as hing-roberta | Keeps the comparison fair | A larger search for one of them |
+| Test that padding never changes a prediction | Models that read left to right can be confused by padding | Assuming it works |

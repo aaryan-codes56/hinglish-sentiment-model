@@ -1,0 +1,36 @@
+name: qwen-lora
+model: Qwen/Qwen3.5-0.8B-Base
+revision: dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68  # exact version; licence Apache 2.0
+
+# Same plan as hing-roberta: 3 learning rates with the first seed, then the best with 2 more.
+# The rates are higher because only the small LoRA pieces learn, and they start from nothing.
+learning_rates: [1.0e-4, 2.0e-4, 4.0e-4]
+seeds: [42, 43, 44]
+
+epochs: 4
+batch_size: 32
+warmup: 0.1
+weight_decay: 0.01
+max_length: 192       # in Qwen tokens; no training or validation tweet is longer
+
+lora:
+  r: 16               # size of each added piece; bigger can learn more
+  lora_alpha: 32      # strength: the piece's output is multiplied by alpha / r = 2
+  lora_dropout: 0.05
+  target_modules:     # the layers that get a piece
+    - q_proj          # ordinary attention (6 of the 24 layers)
+    - k_proj
+    - v_proj
+    - o_proj
+    - in_proj_qkv     # the newer linear attention (18 of the 24 layers)
+    - in_proj_z
+    - out_proj
+    - gate_proj       # the feed-forward part of every layer
+    - up_proj
+    - down_proj
+
+trial:
+  tweets: 48
+  epochs: 10
+  batch_size: 8
+  learning_rate: 5.0e-4
