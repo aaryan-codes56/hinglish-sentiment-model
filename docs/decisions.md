@@ -62,3 +62,18 @@ What we chose, why, and what we rejected. Newest milestone last.
 | Use 24 tweets in batches of 4 for the quick check, and clear unused memory after each step on a laptop | With 48 tweets in batches of 8, Qwen filled 8 GB of memory and each step took about a minute | Skipping the laptop check |
 | Recalculate values during training instead of storing them (`save_memory`) | The first Kaggle run failed. Measured on the real model, a batch of 32 with the longest tweets would need about 19 GB in half precision, and the GPU has 16 GB | Smaller batches: would differ from hing-roberta |
 | The quick check on a GPU also tries the largest real batch | The first version used only small batches, so it passed and the full run then failed | Checking small batches only |
+
+## Milestone 5: Gemini (2027-01-01)
+
+These rules were written before any request was sent.
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Compare 4 prompts (2 without examples, 2 with) on the same 500 validation tweets | A small budget, like the other models | Rewriting the prompt until the score looks good |
+| Take the best prompt with examples and the best one without to the final test | The plan compares zero-shot and few-shot | Only the best one |
+| Choose examples at random from training, equally per label | Picking them by hand could favour Gemini or hurt it | Hand-picked examples |
+| Batching is allowed only if the 95% interval of the paired difference includes 0, on 300 tweets sent both ways | Decided in advance, so we cannot bend it later. With 300 tweets only a fairly large change would show, so we also report how often the answers agree | Assuming it is harmless |
+| Fixed reply format, with a number for each tweet | A skipped tweet cannot shift the other answers | Reading a list in order |
+| Missing, unknown or double answers count as wrong, and are not asked again | Asking again until it works would flatter Gemini | Retrying bad answers |
+| Turn off the library's hidden retries and count every attempt | By default it sends a failed request up to 5 times, which can use up the daily quota | The default |
+| Thinking level "minimal" | It is the model's default, and Google suggests it for classification | Higher levels: slower, and they cost more |
