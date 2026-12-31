@@ -1,0 +1,12 @@
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "word", "C": 0.1}, "seed": 42, "status": "ok", "macro_f1": 0.5899745769642517, "seconds": 0.8}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "word", "C": 0.3}, "seed": 42, "status": "ok", "macro_f1": 0.6029887640066939, "seconds": 0.9}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "word", "C": 1.0}, "seed": 42, "status": "ok", "macro_f1": 0.6085404849673216, "seconds": 1.2}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "word", "C": 3.0}, "seed": 42, "status": "ok", "macro_f1": 0.5989208475271325, "seconds": 1.8}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "char", "C": 0.1}, "seed": 42, "status": "ok", "macro_f1": 0.609420737696222, "seconds": 2.3}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "char", "C": 0.3}, "seed": 42, "status": "ok", "macro_f1": 0.6181843690538291, "seconds": 3.3}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "char", "C": 1.0}, "seed": 42, "status": "ok", "macro_f1": 0.6151513199866072, "seconds": 4.0}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "char", "C": 3.0}, "seed": 42, "status": "ok", "macro_f1": 0.5998340346968308, "seconds": 3.4}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "word+char", "C": 0.1}, "seed": 42, "status": "ok", "macro_f1": 0.608366944959998, "seconds": 3.2}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "word+char", "C": 0.3}, "seed": 42, "status": "ok", "macro_f1": 0.6176171984514712, "seconds": 3.9}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "word+char", "C": 1.0}, "seed": 42, "status": "ok", "macro_f1": 0.612785295951728, "seconds": 4.9}
+{"time": "2026-12-31T19:35:06+00:00", "model": "baseline", "settings": {"features": "word+char", "C": 3.0}, "seed": 42, "status": "ok", "macro_f1": 0.5967353636100644, "seconds": 5.6}

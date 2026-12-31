@@ -24,3 +24,15 @@ What we chose, why, and what we rejected. Newest milestone last.
 | Compare sets of 5-character pieces | Simple to explain, copes with small spelling edits, and a pair's score does not depend on other tweets | TF-IDF weights: scores shift whenever rows are removed |
 | Remove near-copies from training only | Validation and test must stay as published | Removing them from the test set |
 | Estimate the share of non-Hinglish tweets from a labelled random sample of 200 | Gives an unbiased estimate with an interval | A rule based on rare words: it also flagged real Hinglish with unusual spelling |
+
+## Milestone 2: baseline and scoring (2027-01-01)
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Write F1 ourselves and test it against hand calculations and scikit-learn | Short enough to explain, and fast enough to repeat thousands of times | Calling scikit-learn without checking it |
+| Refuse prediction files that do not cover exactly the same tweets | Models scored on different tweets cannot be compared | Trusting the file |
+| Try 12 settings for the baseline, including `C = 0.1` | After the first 9 runs the best was at the edge of the range (`C = 0.3`), so we looked one step further | Stopping at the edge, which could leave the baseline too weak |
+| Split words on spaces only | The tweets are already split, and scikit-learn's default pattern drops emojis | The default pattern |
+| Show an "always the most common label" row | It shows what a score with no understanding looks like | Only comparing trained models |
+| Keep the test split out of every command so far | It is used once per final model, in Milestone 6 | Checking test scores along the way |
+| Keep the code in `mizaaj/` at the top level and do not install it as a package | On a Mac with iCloud Desktop syncing, files in `.venv` get marked hidden and Python then ignores the installed link to the code | The `src/` layout from Milestone 1 |

@@ -1,0 +1,13 @@
+name: baseline
+seed: 42
+
+# Every combination is tried once: 3 x 4 = 12 runs. The GPU models will get fewer, which can
+# only make this baseline harder to beat.
+search:
+  features: [word, char, word+char]
+  C: [0.1, 0.3, 1.0, 3.0]   # higher = trusts the training data more
+
+word_ngrams: [1, 2]      # single words and pairs
+char_ngrams: [2, 5]      # pieces of 2 to 5 characters inside words
+min_tweets: 2            # ignore pieces seen in fewer training tweets
+parallel_runs: 4

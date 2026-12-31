@@ -7,7 +7,7 @@
 
 *Mizaaj* (मिज़ाज) means mood or temperament. The project labels Hinglish (Hindi in English letters, mixed with English) as negative, neutral or positive.
 
-**Status:** the data check is done. No models have been trained yet, so there are no results to report.
+**Status:** the data check and the simple baseline are done. Fine-tuning comes next. Scores so far are on validation data only: see the [validation results](results/validation.md).
 
 ## Run it
 
@@ -17,6 +17,8 @@ You need [uv](https://docs.astral.sh/uv/). The dataset is a 1.5 MB download.
 uv sync
 uv run pytest                    # tests, including the checks for data leakage
 uv run python -m mizaaj.report   # rebuilds reports/data_report.md
+uv run python -m mizaaj.baseline # trains the simple baseline (under a minute on a laptop)
+uv run python -m mizaaj.score    # rebuilds results/validation.md
 ```
 
 ## Read more

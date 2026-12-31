@@ -214,9 +214,11 @@ wheels = [
 [[package]]
 name = "mizaaj"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "datasets" },
+    { name = "joblib" },
+    { name = "numpy" },
     { name = "pandas" },
     { name = "pyyaml" },
     { name = "scikit-learn" },
@@ -231,6 +233,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "datasets", specifier = ">=5.2" },
+    { name = "joblib", specifier = ">=1.6.0" },
+    { name = "numpy", specifier = ">=2.6.0" },
     { name = "pandas", specifier = ">=3.1" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scikit-learn", specifier = ">=1.10" },

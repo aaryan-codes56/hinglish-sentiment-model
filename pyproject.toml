@@ -6,6 +6,8 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "datasets>=5.2",
+    "joblib>=1.6.0",
+    "numpy>=2.6.0",
     "pandas>=3.1",
     "pyyaml>=6.0",
     "scikit-learn>=1.10",
@@ -14,12 +16,12 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest>=9.2", "ruff>=0.17"]
 
-[build-system]
-requires = ["uv_build>=0.11,<0.12"]
-build-backend = "uv_build"
+[tool.uv]
+package = false  # run from the project folder; nothing to install
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100

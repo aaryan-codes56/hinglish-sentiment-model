@@ -1,0 +1,4 @@
+seed: 42
+resamples: 2000          # bootstrap resamples behind each 95% interval
+predictions: results/predictions
+runs: results/runs.jsonl
