@@ -19,6 +19,9 @@ uv run pytest                    # tests, including the checks for data leakage
 uv run python -m mizaaj.report   # rebuilds reports/data_report.md
 uv run python -m mizaaj.baseline # trains the simple baseline (under a minute on a laptop)
 uv run python -m mizaaj.score    # rebuilds results/validation.md
+
+# fine-tuning: a quick check on a laptop; the full run is notebooks/kaggle_hing_roberta.ipynb
+uv run python -m mizaaj.finetune configs/hing_roberta.yaml --trial
 ```
 
 ## Read more

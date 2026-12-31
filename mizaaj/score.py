@@ -1,5 +1,6 @@
 """Score every saved prediction file. Run: uv run python -m mizaaj.score"""
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -8,7 +9,7 @@ import pandas as pd
 from mizaaj.data import LABELS, load_config, load_splits
 from mizaaj.report import markdown_table
 from mizaaj.runs import read_runs
-from mizaaj.scoring import bootstrap_interval, paired_difference, score
+from mizaaj.scoring import bootstrap_interval, mean_and_spread, paired_difference, score
 
 REFERENCE = "baseline"  # the model every other model is compared with
 
@@ -24,6 +25,29 @@ def load_predictions(path: str | Path, frame: pd.DataFrame) -> np.ndarray:
     if saved["row"].tolist() != frame.index.tolist():
         raise ValueError(f"{path} does not cover the same tweets as the split")
     return saved["prediction"].to_numpy()
+
+
+def seed_groups(names: list[str]) -> dict[str, list[str]]:
+    """Group names such as `model-seed42` and `model-seed43` under `model`."""
+    groups: dict[str, list[str]] = {}
+    for name in sorted(names):
+        if match := re.fullmatch(r"(.+)-seed\d+", name):
+            groups.setdefault(match[1], []).append(name)
+    return groups
+
+
+def seed_section(scores: dict[str, dict]) -> str:
+    rows = []
+    for model, names in seed_groups(list(scores)).items():
+        try:
+            mean, spread = mean_and_spread([scores[name]["macro_f1"] for name in names])
+            rows.append([model, len(names), f"{mean:.3f}", f"{spread:.3f}"])
+        except NotImplementedError:
+            rows.append([model, len(names), "not written yet", "not written yet"])
+    if not rows:
+        return ""
+    table = markdown_table(["Model", "Seeds", "Mean macro F1", "Standard deviation"], rows)
+    return f"\n## Average over seeds\n\n{table}\n"
 
 
 def build_results(split: str, splits: dict[str, pd.DataFrame], config: dict) -> str:
@@ -56,6 +80,7 @@ def build_results(split: str, splits: dict[str, pd.DataFrame], config: dict) -> 
         [
             run["model"],
             ", ".join(f"{key}={value}" for key, value in run["settings"].items()),
+            run["seed"],
             run["status"],
             f"{run['macro_f1']:.3f}" if run["status"] == "ok" else "",
         ]
@@ -73,14 +98,14 @@ is only treated as real if its interval does not include 0.
 
 These scores were used to choose settings, so they are slightly optimistic. The test split has not
 been used.
-
+{seed_section(scores)}
 ## Which labels get confused
 
 {newline.join(matrices)}
 
 ## Every tuning run
 
-{markdown_table(["Model", "Settings", "Status", "Validation macro F1"], runs)}
+{markdown_table(["Model", "Settings", "Seed", "Status", "Validation macro F1"], runs)}
 """
 
 

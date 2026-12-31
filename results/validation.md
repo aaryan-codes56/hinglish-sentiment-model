@@ -33,17 +33,17 @@ been used.
 
 ## Every tuning run
 
-| Model | Settings | Status | Validation macro F1 |
-| --- | --- | --- | --- |
-| baseline | features=word, C=0.1 | ok | 0.590 |
-| baseline | features=word, C=0.3 | ok | 0.603 |
-| baseline | features=word, C=1.0 | ok | 0.609 |
-| baseline | features=word, C=3.0 | ok | 0.599 |
-| baseline | features=char, C=0.1 | ok | 0.609 |
-| baseline | features=char, C=0.3 | ok | 0.618 |
-| baseline | features=char, C=1.0 | ok | 0.615 |
-| baseline | features=char, C=3.0 | ok | 0.600 |
-| baseline | features=word+char, C=0.1 | ok | 0.608 |
-| baseline | features=word+char, C=0.3 | ok | 0.618 |
-| baseline | features=word+char, C=1.0 | ok | 0.613 |
-| baseline | features=word+char, C=3.0 | ok | 0.597 |
+| Model | Settings | Seed | Status | Validation macro F1 |
+| --- | --- | --- | --- | --- |
+| baseline | features=word, C=0.1 | 42 | ok | 0.590 |
+| baseline | features=word, C=0.3 | 42 | ok | 0.603 |
+| baseline | features=word, C=1.0 | 42 | ok | 0.609 |
+| baseline | features=word, C=3.0 | 42 | ok | 0.599 |
+| baseline | features=char, C=0.1 | 42 | ok | 0.609 |
+| baseline | features=char, C=0.3 | 42 | ok | 0.618 |
+| baseline | features=char, C=1.0 | 42 | ok | 0.615 |
+| baseline | features=char, C=3.0 | 42 | ok | 0.600 |
+| baseline | features=word+char, C=0.1 | 42 | ok | 0.608 |
+| baseline | features=word+char, C=0.3 | 42 | ok | 0.618 |
+| baseline | features=word+char, C=1.0 | 42 | ok | 0.613 |
+| baseline | features=word+char, C=3.0 | 42 | ok | 0.597 |

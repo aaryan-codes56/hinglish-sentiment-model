@@ -1,0 +1,220 @@
+"""Fine-tune a pretrained model to label tweets.
+
+Full run (needs a GPU):  python -m mizaaj.finetune configs/hing_roberta.yaml
+Tiny trial (any laptop): python -m mizaaj.finetune configs/hing_roberta.yaml --trial
+
+If a run is interrupted, start the same command again: finished runs are skipped and an
+unfinished one continues from its last checkpoint.
+"""
+
+import argparse
+import shutil
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import transformers
+from datasets import Dataset
+from transformers import (
+    AutoModelForSequenceClassification,
+    AutoTokenizer,
+    Trainer,
+    TrainingArguments,
+    set_seed,
+)
+from transformers.trainer_utils import get_last_checkpoint
+
+from mizaaj.data import LABELS, load_config, load_splits
+from mizaaj.leakage import without_near_copies
+from mizaaj.runs import best_run, read_runs, record_run
+from mizaaj.score import save_predictions
+from mizaaj.scoring import macro_f1
+
+
+def run_name(model: str, settings: dict, seed: int) -> str:
+    return f"{model}-lr{settings['learning_rate']:g}-seed{seed}"
+
+
+def device_name() -> str:
+    if torch.cuda.is_available():
+        return torch.cuda.get_device_name(0)
+    return "mps" if torch.backends.mps.is_available() else "cpu"
+
+
+def load_model(config: dict):
+    """The pretrained model with a new, untrained layer on top that outputs three scores."""
+    model = AutoModelForSequenceClassification.from_pretrained(
+        config["model"],
+        revision=config["revision"],
+        num_labels=len(LABELS),
+        id2label=dict(enumerate(LABELS)),
+        label2id={label: number for number, label in enumerate(LABELS)},
+        dtype=torch.float32,
+    )
+    if config.get("freeze_embeddings"):
+        model.get_input_embeddings().requires_grad_(False)
+    return model
+
+
+def tokenize(frame: pd.DataFrame, tokenizer, max_length: int) -> Dataset:
+    tokens = tokenizer(frame["text"].tolist(), truncation=True, max_length=max_length)
+    return Dataset.from_dict({**tokens, "labels": frame["label"].tolist()})
+
+
+def training_arguments(config: dict, settings: dict, seed: int, folder: Path):
+    gpu = torch.cuda.is_available()
+    return TrainingArguments(
+        output_dir=str(folder),
+        learning_rate=settings["learning_rate"],
+        num_train_epochs=config["epochs"],
+        per_device_train_batch_size=config["batch_size"],
+        per_device_eval_batch_size=64,
+        warmup_steps=config["warmup"],  # below 1 means a share of all steps
+        weight_decay=config["weight_decay"],
+        fp16=gpu,  # half-size numbers: faster, and enough precision for training
+        dataloader_pin_memory=gpu,
+        eval_strategy="epoch",
+        save_strategy="epoch",
+        save_total_limit=1,
+        load_best_model_at_end=True,
+        metric_for_best_model="macro_f1",
+        greater_is_better=True,
+        logging_strategy="epoch",
+        report_to="none",
+        seed=seed,
+    )
+
+
+def train_once(
+    config: dict,
+    settings: dict,
+    seed: int,
+    train: pd.DataFrame,
+    validation: pd.DataFrame,
+    output: Path,
+    callbacks: list | None = None,
+) -> tuple[dict, list[int] | None]:
+    """One training run. Returns a log entry and the validation predictions (None if it failed)."""
+    name = run_name(config["name"], settings, seed)
+    checkpoints = Path(output) / "checkpoints" / name
+    run = {
+        "model": config["name"],
+        "settings": settings,
+        "seed": seed,
+        "device": device_name(),
+        "versions": {"torch": torch.__version__, "transformers": transformers.__version__},
+    }
+    start = time.perf_counter()
+    try:
+        set_seed(seed)  # also decides the starting weights of the new layer
+        tokenizer = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"])
+        trainer = Trainer(
+            model=load_model(config),
+            args=training_arguments(config, settings, seed, checkpoints),
+            train_dataset=tokenize(train, tokenizer, config["max_length"]),
+            eval_dataset=tokenize(validation, tokenizer, config["max_length"]),
+            processing_class=tokenizer,
+            compute_metrics=lambda result: {
+                "macro_f1": macro_f1(result.label_ids, result.predictions.argmax(axis=1))
+            },
+            callbacks=callbacks,
+        )
+        last = get_last_checkpoint(str(checkpoints)) if checkpoints.exists() else None
+        trainer.train(resume_from_checkpoint=last)
+        history = [e["eval_macro_f1"] for e in trainer.state.log_history if "eval_macro_f1" in e]
+        logits = trainer.predict(trainer.eval_dataset).predictions
+        trainer.save_model(str(Path(output) / "models" / name))
+    except Exception as error:  # a failed run is logged, not hidden
+        return run | {"status": "failed", "error": repr(error)}, None
+    shutil.rmtree(checkpoints)
+    predictions = np.argmax(logits, axis=1)
+    result = {
+        "status": "ok",
+        "macro_f1": macro_f1(validation["label"].to_numpy(), predictions),
+        "macro_f1_by_epoch": history,
+        "seconds": round(time.perf_counter() - start, 1),
+    }
+    return run | result, predictions.tolist()
+
+
+def train_all(
+    config: dict,
+    train: pd.DataFrame,
+    validation: pd.DataFrame,
+    log: Path,
+    predictions: Path,
+    output: Path,
+) -> None:
+    """Tune the learning rate with the first seed, then train the best one with every seed."""
+    name = config["name"]
+
+    def saved(settings: dict, seed: int) -> Path:
+        return Path(output) / "predictions" / f"{run_name(name, settings, seed)}.csv"
+
+    def train_if_needed(settings: dict, seed: int) -> None:
+        if saved(settings, seed).exists():
+            print(f"Already finished: {run_name(name, settings, seed)}")
+            return
+        run, labels = train_once(config, settings, seed, train, validation, output)
+        if labels is not None:
+            save_predictions(saved(settings, seed), validation, labels)
+        record_run(log, **run)
+        print(run)
+
+    first_seed = config["seeds"][0]
+    for learning_rate in config["learning_rates"]:
+        train_if_needed({"learning_rate": learning_rate}, first_seed)
+    if not any(run["model"] == name and run["status"] == "ok" for run in read_runs(log)):
+        raise RuntimeError(f"{name}: every tuning run failed, see {log}")
+    best = best_run(read_runs(log), name)["settings"]
+    for learning_rate in config["learning_rates"]:
+        if learning_rate != best["learning_rate"]:  # free the disk space, about 1 GB each
+            unused = run_name(name, {"learning_rate": learning_rate}, first_seed)
+            shutil.rmtree(Path(output) / "models" / unused, ignore_errors=True)
+    Path(predictions).mkdir(parents=True, exist_ok=True)
+    for seed in config["seeds"]:
+        train_if_needed(best, seed)
+        if saved(best, seed).exists():
+            shutil.copy(saved(best, seed), Path(predictions) / f"{name}-seed{seed}.csv")
+
+
+def run_trial(config: dict, train: pd.DataFrame) -> None:
+    """Train and test on the same few tweets. A working setup should learn them by heart."""
+    trial = config["trial"]
+    few = train.sample(trial["tweets"], random_state=config["seeds"][0])
+    settings = {"learning_rate": trial["learning_rate"]}
+    with tempfile.TemporaryDirectory() as folder:
+        run, _ = train_once(config | trial, settings, config["seeds"][0], few, few, Path(folder))
+    print(run)
+    if run["status"] != "ok" or run["macro_f1"] < 0.9:
+        raise SystemExit("Trial failed: the model could not memorise a few tweets.")
+    print(f"Trial passed: macro F1 {run['macro_f1']:.2f} on the {len(few)} tweets it trained on.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("config")
+    parser.add_argument("--trial", action="store_true", help="a quick check on a few tweets")
+    parser.add_argument("--output", default="outputs", help="folder for models and checkpoints")
+    options = parser.parse_args()
+
+    config = load_config(options.config)
+    data_config, scoring = load_config("configs/data.yaml"), load_config("configs/scoring.yaml")
+    splits = load_splits(data_config)
+    validation = splits["validation"]
+    held_out = [validation, splits["test"]]
+    train = without_near_copies(splits["train"], held_out, **data_config["near_copies"])
+    if options.trial:
+        run_trial(config, train)
+        return
+    if not torch.cuda.is_available():
+        raise SystemExit("The full run needs an NVIDIA GPU. Use --trial on a laptop.")
+    folder = Path(scoring["predictions"]) / "validation"
+    train_all(config, train, validation, Path(scoring["runs"]), folder, Path(options.output))
+
+
+if __name__ == "__main__":
+    main()

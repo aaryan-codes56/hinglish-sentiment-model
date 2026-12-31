@@ -36,3 +36,15 @@ What we chose, why, and what we rejected. Newest milestone last.
 | Show an "always the most common label" row | It shows what a score with no understanding looks like | Only comparing trained models |
 | Keep the test split out of every command so far | It is used once per final model, in Milestone 6 | Checking test scores along the way |
 | Keep the code in `mizaaj/` at the top level and do not install it as a package | On a Mac with iCloud Desktop syncing, files in `.venv` get marked hidden and Python then ignores the installed link to the code | The `src/` layout from Milestone 1 |
+
+## Milestone 3: hing-roberta (2027-01-01)
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Tune only the learning rate, with 3 values | It usually matters most, and it keeps GPU use small | A larger search over batch size, dropout and more |
+| Keep the epoch with the best validation macro F1 | More training eventually fits noise in the training tweets | Always keeping the last epoch |
+| Tune with one seed, then train the best setting with 3 seeds | 5 runs instead of 9, and still shows how much luck matters | 3 seeds for every learning rate |
+| Cut tweets at 96 tokens | No training or validation tweet is longer, so nothing is lost and training is faster | 512, the model's maximum |
+| Before the full run, check that the model can memorise 48 tweets | If it cannot, something is broken, and we find out in minutes | Finding out after hours of GPU time |
+| Freeze the word embeddings in that check only | They hold most of the weights, and the laptop has 8 GB of memory | Freezing them in the full run |
+| Use one GPU on Kaggle | Splitting batches over two GPUs changes the training slightly | Using both T4s for one run |

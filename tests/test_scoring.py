@@ -2,7 +2,14 @@ import numpy as np
 import pytest
 from sklearn.metrics import f1_score
 
-from mizaaj.scoring import INVALID, bootstrap_interval, macro_f1, paired_difference, score
+from mizaaj.scoring import (
+    INVALID,
+    bootstrap_interval,
+    macro_f1,
+    mean_and_spread,
+    paired_difference,
+    score,
+)
 
 # Worked out by hand:
 #   negative: 2 right, 0 extra, 1 missed -> F1 = 4/5
@@ -86,3 +93,17 @@ def test_paired_difference_finds_a_gap_that_separate_intervals_hide():
     )
     difference, low, high = paired_difference(truth, better, worse, **settings)
     assert 0 < low < difference < high
+
+
+# ---- Your piece: skipped until you write mean_and_spread(). ----
+
+
+def test_mean_and_spread_matches_a_hand_calculation():
+    # Mean 0.70. Distances from it: -0.02, 0, +0.02. Squares add up to 0.0008.
+    # Divide by 3 - 1 = 2 to get 0.0004; the square root is 0.02.
+    try:
+        mean, spread = mean_and_spread([0.68, 0.70, 0.72])
+    except NotImplementedError:
+        pytest.skip("mean_and_spread() is not written yet")
+    assert mean == pytest.approx(0.70)
+    assert spread == pytest.approx(0.02)

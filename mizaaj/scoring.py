@@ -75,3 +75,12 @@ def paired_difference(truth, a, b, resamples: int, seed: int) -> tuple[float, fl
         return macro_f1(truth[rows], a[rows]) - macro_f1(truth[rows], b[rows])
 
     return gap(np.arange(len(truth))), *_bootstrap(gap, len(truth), resamples, seed)
+
+
+def mean_and_spread(values: list[float]) -> tuple[float, float]:
+    """The mean and the sample standard deviation of the scores from several seeds.
+
+    YOUR PIECE FOR MILESTONE 3. The hand calculation in tests/test_scoring.py is the
+    specification. Note that it divides by n - 1, not n; be ready to explain why.
+    """
+    raise NotImplementedError
