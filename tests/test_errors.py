@@ -37,14 +37,24 @@ def test_back_removes_the_last_label(tmp_path):
     assert label(path, ["b", "b", "q"]) == {}
 
 
-def test_summary_says_who_labelled_and_how_often_the_person_agrees():
+def test_enter_accepts_the_suggestion_and_a_number_changes_it(tmp_path):
+    path, mistakes = tmp_path / "causes.csv", pick_mistakes(TWEETS, GUESSES, 4, 1)
+    rows, typed = mistakes.index.tolist(), iter(["", "2", "q"])
+    suggested = dict.fromkeys(rows, "sarcasm")
+    label_mistakes(mistakes, CAUSES, path, lambda _: next(typed), suggested)
+    assert read_causes(path) == {rows[0]: "sarcasm", rows[1]: "other"}
+
+
+def test_summary_uses_the_persons_choices_only_when_all_are_reviewed():
     mistakes = pick_mistakes(TWEETS, GUESSES, 4, 1)
     rows = mistakes.index.tolist()
     ai = dict(zip(rows, ["sarcasm", "sarcasm", "sarcasm", "other"], strict=True))
-    text = summary("m", 4, mistakes, ai, {rows[0]: "sarcasm", rows[3]: "sarcasm"}, CAUSES)
-    assert "An AI assistant read 4 of 4" in text
-    assert "| sarcasm | 3 | 75.0% |" in text
-    assert "A person labelled 2 of them" in text and "same cause for 1 (50.0%" in text
-    assert "No person has checked" in summary("m", 4, mistakes, ai, {}, CAUSES)
+    partly = summary("m", 4, mistakes, ai, {rows[3]: "sarcasm"}, CAUSES)
+    assert "suggested by an AI assistant" in partly and "A person has reviewed 1 of 4" in partly
+    assert "| sarcasm | 3 | 75.0% |" in partly
+    full = summary("m", 4, mistakes, ai, dict.fromkeys(rows, "sarcasm"), CAUSES)
+    assert "suggested by an AI assistant" in full
+    assert "A person reviewed all 4 and made the final choice, which differs for 1" in full
+    assert "| sarcasm | 4 | 100.0% |" in full
     with pytest.raises(ValueError, match="not in the sample"):
         summary("m", 4, mistakes, {0: "sarcasm"}, {}, CAUSES)
