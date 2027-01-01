@@ -1,1 +1,7 @@
 {"time": "2027-01-01T04:14:58+00:00", "model": "baseline", "same_validation_answers": 1.0}
+{"time": "2027-01-01T04:29:26+00:00", "model": "hing-roberta-seed42", "same_validation_answers": 1.0, "device": "Tesla T4", "seconds": 61.6}
+{"time": "2027-01-01T04:30:22+00:00", "model": "hing-roberta-seed43", "same_validation_answers": 1.0, "device": "Tesla T4", "seconds": 56.5}
+{"time": "2027-01-01T04:31:21+00:00", "model": "hing-roberta-seed44", "same_validation_answers": 1.0, "device": "Tesla T4", "seconds": 58.7}
+{"time": "2027-01-01T04:33:48+00:00", "model": "qwen-lora-seed42", "same_validation_answers": 0.9996555287633483, "device": "Tesla T4", "seconds": 146.6}
+{"time": "2027-01-01T04:35:56+00:00", "model": "qwen-lora-seed43", "same_validation_answers": 1.0, "device": "Tesla T4", "seconds": 128.5}
+{"time": "2027-01-01T04:38:05+00:00", "model": "qwen-lora-seed44", "same_validation_answers": 0.9996555287633483, "device": "Tesla T4", "seconds": 128.9}
