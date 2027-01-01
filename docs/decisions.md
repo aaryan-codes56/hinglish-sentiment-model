@@ -106,3 +106,11 @@ These rules were written before any test score existed. The settings are in `con
 After the review: the first 10 mistakes were labelled by a person before any suggestion was shown, and 6
 of those 10 matched the AI's choice. With suggestions shown, 87 of the other 90 matched. So the suggestions
 probably swayed the choices, and the shares of each cause are rough.
+
+During the run: Gemini's servers were busy and 43 requests failed. Each was sent again until it got an
+answer, and no answer was asked for twice. Failed requests count towards our own daily cap, so the run
+stopped 10 requests early. We raised the cap from 480 to 500, which is Google's own limit, and finished
+the same day. The prompts and the model did not change.
+
+All models score higher on the test tweets than on the validation tweets, the simple baseline included.
+So the test tweets are probably easier, and scores from the two sets should not be compared directly.

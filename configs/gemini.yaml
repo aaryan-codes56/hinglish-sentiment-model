@@ -4,9 +4,9 @@ thinking_level: minimal     # the model's default, and Google's advice for class
 seed: 42
 
 # This account's free limits, read in AI Studio on 2027-01-01: 500 requests a day, 15 a minute
-# and 250,000 input tokens a minute. We stay a little below them.
+# and 250,000 input tokens a minute. We stay at or below them.
 # Check your own at https://aistudio.google.com/rate-limit before the first run.
-requests_per_day: 480
+requests_per_day: 500
 requests_per_minute: 13
 tweets_per_request: 20
 
