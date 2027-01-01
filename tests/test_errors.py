@@ -37,10 +37,14 @@ def test_back_removes_the_last_label(tmp_path):
     assert label(path, ["b", "b", "q"]) == {}
 
 
-def test_summary_counts_the_causes_and_says_when_it_is_unfinished():
+def test_summary_says_who_labelled_and_how_often_the_person_agrees():
     mistakes = pick_mistakes(TWEETS, GUESSES, 4, 1)
     rows = mistakes.index.tolist()
-    text = summary("m", 4, mistakes, dict.fromkeys(rows[:3], "sarcasm"), CAUSES)
-    assert "3 of 4" in text and "| sarcasm | 3 | 100.0% |" in text
+    ai = dict(zip(rows, ["sarcasm", "sarcasm", "sarcasm", "other"], strict=True))
+    text = summary("m", 4, mistakes, ai, {rows[0]: "sarcasm", rows[3]: "sarcasm"}, CAUSES)
+    assert "An AI assistant read 4 of 4" in text
+    assert "| sarcasm | 3 | 75.0% |" in text
+    assert "A person labelled 2 of them" in text and "same cause for 1 (50.0%" in text
+    assert "No person has checked" in summary("m", 4, mistakes, ai, {}, CAUSES)
     with pytest.raises(ValueError, match="not in the sample"):
-        summary("m", 4, mistakes, {0: "sarcasm"}, CAUSES)
+        summary("m", 4, mistakes, {0: "sarcasm"}, {}, CAUSES)

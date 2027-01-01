@@ -81,10 +81,12 @@ hindi_words: >-
   yaar dil din baat ne na hi kisi sirf isliye kyunki mat dekho bolo sahi pyar pyaar zindagi dua
   mubarak shukriya janta sarkar
 
-# Error analysis: a random sample of the published model's mistakes, labelled by a person.
+# Error analysis: a random sample of the published model's mistakes. An AI assistant labelled all
+# of them. A person labels some separately, to measure how often they agree.
 errors:
   sample: 100
-  labels: data/error_causes.csv   # row numbers and causes only, no tweets
+  labels: data/error_causes.csv        # by a person. Row numbers and causes only, no tweets
+  ai_labels: data/error_causes_ai.csv
   output: results/errors.md
   causes:
     - sarcasm
