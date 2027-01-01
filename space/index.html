@@ -10,40 +10,110 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <main>
-      <img class="logo" src="logo.svg" alt="Mizaaj">
-      <h1>What mood is this Hinglish in?</h1>
-      <p class="intro">The model runs inside your browser. What you type stays on your device and is never stored.</p>
-
-      <form>
-        <label for="text" hidden>Your Hinglish sentence</label>
-        <textarea id="text" maxlength="280" placeholder="yaar aaj ka din bahut acha tha" aria-label="Your Hinglish sentence"></textarea>
-        <div class="line"></div>
-        <ul class="strokes" aria-label="Confidence for each mood">
-          <li data-label="negative"><output></output>Negative</li>
-          <li data-label="neutral"><output></output>Neutral</li>
-          <li data-label="positive"><output></output>Positive</li>
-        </ul>
-        <div class="action">
-          <button type="submit">Load the model ({size} MB)</button>
-          <p id="status" role="status">A one-time download, so Wi-Fi is best. A computer works better than a phone.</p>
+    <form class="stage">
+      <div class="write">
+        <img class="logo" src="logo.svg" alt="Mizaaj">
+        <h1>Type Hinglish. See its mood.</h1>
+        <textarea id="text" maxlength="280" rows="3" placeholder="yaar aaj ka din bahut acha tha" aria-label="Your Hinglish sentence"></textarea>
+      </div>
+      <div class="line" aria-hidden="true"></div>
+      <div class="act">
+        <div class="go">
+          <button type="submit">Load the model ({small_mb} MB)</button>
+          <p id="status" role="status">Needed once, for your own sentences. The examples work without it.</p>
         </div>
-      </form>
-
-      <h2>Try one of these</h2>
-      <ul class="examples">
-        <li><button type="button">kya mast gaana hai yaar, dil khush ho gaya</button></li>
-        <li><button type="button">ekdum bakwaas service hai, paisa barbaad ho gaya</button></li>
-        <li><button type="button">kal meeting 4 baje hai, link bhej dena</button></li>
-        <li><button type="button">wah, phir se light chali gayi, kya baat hai</button></li>
+        <h2>Examples</h2>
+        <ul class="examples"></ul>
+      </div>
+      <div class="mood" data-mood="neutral">
+        <p class="word" lang="hi"></p>
+        <p class="name"></p>
+      </div>
+      <div class="line over" aria-hidden="true"></div>
+      <ul class="strokes" aria-label="Confidence for each mood">
+        <li data-label="negative"><output></output>Negative</li>
+        <li data-label="neutral"><output></output>Neutral</li>
+        <li data-label="positive"><output></output>Positive</li>
       </ul>
+    </form>
 
-      <section class="about">
-        <h2>How far to trust it</h2>
-        <p>This is a small model trained on about 13,000 public tweets. On {tweets} tweets it had not seen, it gave the right label {accuracy} of the time.</p>
-        <p>It often misses sarcasm and mixed feelings. A high confidence does not mean the answer is right. Do not use it to make decisions about people.</p>
-        <p><a href="https://huggingface.co/{model_id}">The model</a> and <a href="{github}">the code and results</a> are public.</p>
+    <main>
+      <section class="wide">
+        <div>
+          <h2>Can a small model match a big one?</h2>
+          <p>On {tweets} tweets that none of our models trained on, this small model and Gemini 3.5 Flash-Lite scored almost the same. The gap is too small to call.</p>
+          <p class="note">Macro F1 is the average score over the three moods. 1 is perfect. Gemini saw 24 example tweets in its prompt. It may also have seen this public dataset in its own training.</p>
+        </div>
+        <ul class="bars" aria-label="Macro F1 on the test tweets">
+          <li class="ours" style="--share: {small_f1}"><span>This demo</span><b>{small_f1}</b></li>
+          <li style="--share: {full_f1}"><span>Same model, full size</span><b>{full_f1}</b></li>
+          <li style="--share: {gemini_f1}"><span>Gemini 3.5 Flash-Lite</span><b>{gemini_f1}</b></li>
+          <li style="--share: {qwen_f1}"><span>Small Qwen model, average of 3 runs</span><b>{qwen_f1}</b></li>
+          <li style="--share: {baseline_f1}"><span>Simple word statistics</span><b>{baseline_f1}</b></li>
+          <li style="--share: {common_f1}"><span>Always saying neutral</span><b>{common_f1}</b></li>
+        </ul>
       </section>
+
+      <section class="wide">
+        <div>
+          <h2>A quarter of the size</h2>
+          <p>The model's weights are stored as 8-bit numbers instead of 32-bit ones. That is what lets it fit in a browser. Macro F1 went from {full_f1} to {small_f1}.</p>
+          <table>
+            <thead><tr><td></td><th scope="col">This model</th><th scope="col">Gemini</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Typical time for one comment</th><td>{small_ms} ms</td><td>{gemini_ms} ms</td></tr>
+              <tr><th scope="row">Fee for 1,000 comments</th><td>None</td><td>${cost_grouped} to ${cost_single}</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Our time is from a Python program on an Apple M3 laptop, and a browser is slower. Gemini's time includes the trip over the internet from India. Its fee uses the paid prices of {price_date}, with 20 comments in a request or one.</p>
+        </div>
+        <ul class="sizes" aria-label="Size of the model">
+          <li style="--share: 1"><b>{full_mb} MB</b>Full size</li>
+          <li class="ours" style="--share: {small_share}"><b>{small_mb} MB</b>This demo</li>
+        </ul>
+      </section>
+
+      <section class="wide">
+        <div>
+          <h2>Where it goes wrong</h2>
+          <p>The demo gives the right label {accuracy} of the time on the test tweets. To see why the full-size model fails, 100 of its mistakes were sorted by cause.</p>
+          <p>Almost a third looked like mistakes in the dataset's own labels. Sarcasm is still hard: try the last example above.</p>
+          <p class="note">An AI assistant suggested the causes. A person reviewed all 100 and made the final choice. Someone else might choose differently.</p>
+        </div>
+        <ul class="bars of-100" aria-label="Causes of 100 mistakes">
+          <li style="--share: 0.{cause_wrong_original_label}"><span>The original label looks wrong</span><b>{cause_wrong_original_label}</b></li>
+          <li style="--share: 0.{cause_not_Hinglish}"><span>The tweet is not Hinglish</span><b>{cause_not_Hinglish}</b></li>
+          <li style="--share: 0.{cause_clear_tweet_the_model_is_simply_wrong}"><span>Clear tweet, wrong answer</span><b>{cause_clear_tweet_the_model_is_simply_wrong}</b></li>
+          <li style="--share: 0.0{cause_mixed_feelings}"><span>Mixed feelings</span><b>{cause_mixed_feelings}</b></li>
+          <li style="--share: 0.0{cause_sarcasm}"><span>Sarcasm</span><b>{cause_sarcasm}</b></li>
+          <li style="--share: 0.0{cause_missing_context}"><span>Missing context</span><b>{cause_missing_context}</b></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Nahi, nahin or nhi?</h2>
+        <p>Hinglish has no fixed spelling. We changed common words to other usual spellings in {respelled} test tweets. The full-size model changed its answer on only {flips} of them.</p>
+      </section>
+      <section>
+        <h2>Your text stays with you</h2>
+        <p>The model runs inside your browser. What you type is never sent anywhere or stored. Names after an @ and links are hidden from the model too, as they were in its training tweets.</p>
+      </section>
+      <section>
+        <h2>Use it with care</h2>
+        <p>It learned from tweets, many about politics, so other kinds of text may give worse results. High confidence does not mean the answer is right. Do not use it to make decisions about people.</p>
+      </section>
+
+      <section class="full">
+        <h2>How it was made</h2>
+        <ol>
+          <li><b>Check the data</b>About 13,000 public Hinglish tweets for training. Near copies of test tweets were removed.</li>
+          <li><b>Train</b>hing-roberta, a model that already knew Hinglish, learned the three moods on a free GPU.</li>
+          <li><b>Compare</b>The comparison rules were written down first. Then every model answered the test tweets once.</li>
+          <li><b>Shrink</b>From {full_mb} MB to {small_mb} MB, small enough to run on your device.</li>
+        </ol>
+      </section>
+
+      <p class="links full"><a href="https://huggingface.co/{model_id}">Get the model</a> <a href="{github}">See the code and full results</a> <a href="https://huggingface.co/datasets/sameerchoudhary67/SentiMixHinglishClassification">About the tweets</a></p>
     </main>
   </body>
 </html>

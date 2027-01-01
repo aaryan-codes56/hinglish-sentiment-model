@@ -24,3 +24,11 @@ price:
   output: 2.50
 
 repo_name: hinglish-sentiment    # on Hugging Face, for the model and for the demo
+
+# Made-up sentences for the demo. Their answers are saved in the page, so visitors can see how it
+# works before they download the model. The last one is sarcastic.
+examples:
+  - kya mast gaana hai yaar, dil khush ho gaya
+  - ekdum bakwaas service hai, paisa barbaad ho gaya
+  - kal meeting 4 baje hai, link bhej dena
+  - wah, phir se light chali gayi, kya baat hai

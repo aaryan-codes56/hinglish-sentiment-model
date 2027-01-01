@@ -126,6 +126,7 @@ These rules were written before the small version had any score. The settings ar
 | The exported model must repeat at least 99% of the saved validation answers | Catches a wrong download or a broken export | Assuming it worked |
 | The demo runs in the visitor's browser, on a static page | Hugging Face now needs a paid plan for demos that run on its servers. Static pages are free. What people type never leaves their device | A Gradio app on a server |
 | Ask before downloading the model in the demo | It is about 280 MB, which matters on mobile data | Starting the download when the page opens |
+| Save the small version's answers to four example sentences in the page | Visitors can see how it works without the download. The page says that these answers were saved | An empty page until the model is loaded |
 | Replace names and links in the demo, like in the training tweets | The model never saw real names or links | Sending the text as typed |
 | Time the same 300 validation tweets that Gemini answered one at a time | The same work for every model | New tweets |
 

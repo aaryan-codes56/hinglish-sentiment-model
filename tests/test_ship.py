@@ -1,5 +1,6 @@
 """The small ONNX version, its speed and its cost, on a tiny random model."""
 
+import json
 import re
 
 import numpy as np
@@ -13,8 +14,9 @@ from transformers import (
     XLMRobertaForSequenceClassification,
 )
 
+from mizaaj.data import load_config
 from mizaaj.onnx_model import OnnxModel, answer_once, choose, export, shrink, torch_scores
-from mizaaj.publish import MODEL_FILES, fill, prepare
+from mizaaj.publish import MODEL_FILES, facts, fill, prepare, saved_answers
 from mizaaj.ship_report import cost_per_1000, middle_and_slow, softmax
 from mizaaj.speed import time_each
 
@@ -124,15 +126,29 @@ def test_only_known_names_are_filled_in():
     assert fill("{size} MB, a {color: red}", {"size": 280}) == "280 MB, a {color: red}"
 
 
+def test_example_answers_are_the_models_own_and_add_up_to_one(tiny, files):
+    small = OnnxModel(files / "int8.onnx", tiny[1], max_length=16)
+    answers = json.loads(saved_answers(small, TEXTS[:2]))
+    assert [answer["text"] for answer in answers] == TEXTS[:2]
+    for answer in answers:
+        best = ["negative", "neutral", "positive"][small.scores(answer["text"]).argmax()]
+        assert max(answer["scores"], key=answer["scores"].get) == best
+        assert sum(answer["scores"].values()) == pytest.approx(1, abs=1e-3)
+
+
+def facts_for_the_page():
+    """Every number the page and the model card need, from the saved results."""
+    configs = [load_config(f"configs/{name}.yaml") for name in ("ship", "final", "scoring")]
+    return facts(*configs, user="someone", local=False) | {"examples": "[]"}
+
+
 def test_the_upload_holds_the_right_files_and_no_gaps(tmp_path):
     trained, small = tmp_path / "trained", tmp_path / "int8.onnx"
     trained.mkdir()
     for name in [*MODEL_FILES, "model.safetensors", "training_args.bin"]:
         (trained / name).write_text("x")
     small.write_text("small")
-    names = ["model_id", "github", "local", "small_mb", "tweets", "accuracy", "space_url"]
-    names += ["full_f1", "small_f1", "gemini_f1", "baseline_f1", "learning_rate", "batch_size"]
-    values = {name: "VALUE" for name in [*names, "seed"]}
+    values = {name: "VALUE" for name in facts_for_the_page()}
     model, space = prepare(trained, small, values, tmp_path / "out")
     files = {str(file.relative_to(model)) for file in model.rglob("*") if file.is_file()}
     assert files == {*MODEL_FILES, "model.safetensors", "README.md", "onnx/model_quantized.onnx"}

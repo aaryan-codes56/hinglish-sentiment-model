@@ -5,15 +5,24 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Baloo 2";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/baloo-2@5/files/baloo-2-devanagari-wght-normal.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+}
+
 :root {
   --ink: #221c3e;
   --quiet: #5d567c;
   --paper: #e9e8f4;
-  --sheet: #ffffff;
-  --negative: #d1483a;
-  --neutral: #e3a22b;
-  --positive: #12897b;
-  --line: 14px; /* the thick line every letter hangs from in Hindi script */
+  --pale: #b9b4d3;
+  --negative: #ff6f5b;
+  --neutral: #ffc04a;
+  --positive: #35c9b2;
+  --line: 18px; /* the thick line that letters hang from in Hindi script */
+  --side: clamp(1.25rem, 5vw, 4.5rem);
 }
 
 * {
@@ -27,41 +36,64 @@ body {
   font: 500 1.0625rem/1.5 "Baloo 2", system-ui, sans-serif;
 }
 
-main {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
+p,
+ul,
+h1,
+h2 {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+/* One line crosses the page. The text sits on it and the answer hangs from it. */
+.stage {
+  display: grid;
+  grid-template:
+    "write mood" minmax(21rem, auto)
+    "line over" var(--line)
+    "act strokes" minmax(23rem, auto)
+    / minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.stage::before {
+  content: "";
+  grid-area: 1 / 2 / -1 / 3;
+  background: var(--ink);
+}
+
+.write {
+  grid-area: write;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem var(--side) 0;
 }
 
 .logo {
-  display: block;
+  align-self: flex-start;
   height: 3.25rem;
 }
 
 h1 {
-  margin: 2.5rem 0 0.25rem;
-  font-size: clamp(1.9rem, 6vw, 2.9rem);
+  margin: auto 0 1.25rem;
+  padding-top: 2rem;
+  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
   text-wrap: balance;
-}
-
-.intro {
-  margin: 0 0 1.75rem;
-  max-width: 36rem;
-  color: var(--quiet);
 }
 
 textarea {
   display: block;
   width: 100%;
-  min-height: 6.5rem;
   padding: 1rem 1.25rem;
   border: 0;
   border-radius: 1rem 1rem 0 0;
-  background: var(--sheet);
+  background: #fff;
   color: inherit;
-  font: 500 1.375rem/1.4 "Baloo 2", system-ui, sans-serif;
+  font: 500 1.5rem/1.35 "Baloo 2", system-ui, sans-serif;
   resize: none;
 }
 
@@ -69,70 +101,37 @@ textarea::placeholder {
   color: #77708f;
 }
 
-/* The line also fills up while the model downloads. */
+/* On the left, the line fills up while the model downloads. */
 .line {
-  height: var(--line);
-  border-radius: 99px;
-  margin: 0 -0.5rem;
-  background: linear-gradient(var(--ink) 0 0) 0 / calc(var(--loaded, 0) * 100%) 100% no-repeat #b9b4d3;
+  grid-area: line;
+  background: linear-gradient(var(--ink) 0 0) 0 / calc(var(--loaded, 0) * 100%) 100% no-repeat var(--pale);
 }
 
 .ready .line {
   background: var(--ink);
 }
 
-.strokes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  height: 15rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.line.over {
+  grid-area: over;
+  background: #fff;
 }
 
-.strokes li {
-  --length: calc(1.25rem + var(--share, 0) * 9.5rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--quiet);
+.act {
+  grid-area: act;
+  padding: 1.5rem var(--side) 2.5rem;
 }
 
-.strokes li::before {
-  content: "";
-  width: 1.5rem;
-  height: var(--length);
-  border-radius: 0 0 99px 99px;
-  background: var(--colour);
-  transition: height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1);
-}
-
-.strokes [data-label="negative"] { --colour: var(--negative); }
-.strokes [data-label="neutral"] { --colour: var(--neutral); }
-.strokes [data-label="positive"] { --colour: var(--positive); }
-
-.strokes output {
-  min-height: 1.3em;
-  margin-top: 0.35rem;
-  font-size: 1.25rem;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-
-.strokes .best {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.strokes .best output {
-  font-size: 1.75rem;
-}
-
-.action {
+.go {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.25rem;
+}
+
+#status {
+  flex: 1 1 15rem;
+  color: var(--quiet);
+  line-height: 1.35;
 }
 
 button {
@@ -141,67 +140,425 @@ button {
   cursor: pointer;
 }
 
-button[type="submit"],
-.action button {
-  padding: 0.6rem 1.4rem;
+.go button {
+  padding: 0.7rem 1.6rem;
   border: 0;
   border-radius: 99px;
   background: var(--ink);
   color: #fff;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
-button:disabled {
+.go button:disabled {
   opacity: 0.55;
   cursor: default;
 }
 
 :focus-visible {
-  outline: 3px solid var(--positive);
+  outline: 3px solid #12897b;
   outline-offset: 3px;
 }
 
-#status {
-  flex: 1 1 16rem;
-  margin: 0;
+textarea:focus-visible {
+  outline-offset: -3px;
 }
 
 h2 {
-  margin: 3rem 0 0.5rem;
-  font-size: 1.375rem;
-  line-height: 1.2;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-.examples {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.act h2 {
+  margin: 1.75rem 0 0.25rem;
 }
 
 .examples button {
   width: 100%;
-  padding: 0.5rem 0;
+  padding: 0.35rem 0;
   border: 0;
   background: none;
   text-align: left;
-  text-decoration: underline;
-  text-decoration-color: #b0aacb;
-  text-decoration-thickness: 2px;
+  text-decoration: underline 2px #b0aacb;
   text-underline-offset: 0.25em;
 }
 
-.examples button:hover {
+.examples button:hover,
+.examples [aria-pressed="true"] {
   text-decoration-color: var(--ink);
 }
 
-.about p {
-  max-width: 38rem;
-  margin: 0 0 0.75rem;
+.examples [aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.mood {
+  grid-area: mood;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem var(--side) 1.5rem;
+  color: #fff;
+}
+
+.word {
+  color: var(--colour);
+  font-size: clamp(4.5rem, 10.5vw, 9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  transform-origin: 50% 20%; /* the top line of the letters */
+}
+
+.name {
+  margin-top: 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+[data-mood="negative"],
+[data-label="negative"] {
+  --colour: var(--negative);
+}
+
+[data-mood="neutral"],
+[data-label="neutral"] {
+  --colour: var(--neutral);
+}
+
+[data-mood="positive"],
+[data-label="positive"] {
+  --colour: var(--positive);
+}
+
+.strokes {
+  grid-area: strokes;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0 calc(var(--side) - 1rem) 2rem;
+}
+
+.strokes li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #c9c4e2;
+}
+
+.strokes li::before {
+  content: "";
+  width: clamp(2.5rem, 5vw, 4.25rem);
+  height: calc(2.25rem + var(--share, 0) * 13.5rem);
+  border-radius: 0 0 99px 99px;
+  background: var(--colour);
+  transition: height 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.strokes output {
+  margin-top: 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.strokes .best {
+  color: #fff;
+  font-weight: 700;
+}
+
+.strokes .best output {
+  font-size: 2rem;
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5rem 3.5rem;
+  padding: 5rem var(--side) 4rem;
+}
+
+.wide,
+.full {
+  grid-column: 1 / -1;
+}
+
+.wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 2rem 4.5rem;
+  align-items: center;
+}
+
+main h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.wide h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  line-height: 1.1;
+}
+
+main p {
+  max-width: 36rem;
+}
+
+.wide p + p,
+.wide table + p {
+  margin-top: 0.75rem;
+}
+
+.note {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* Bars start at 0, so small gaps look small. */
+.bars {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  line-height: 1.3;
+}
+
+.bars b {
+  font-variant-numeric: tabular-nums;
+}
+
+.bars li::after {
+  content: "";
+  grid-column: 1 / -1;
+  width: calc(var(--share) * 100%);
+  height: 1.125rem;
+  border-radius: 0 99px 99px 0;
+  background: var(--pale);
+  transform-origin: left;
+}
+
+.bars.of-100 li::after {
+  width: calc(var(--share) * 300%);
+  background: #ec8d80;
+}
+
+.bars .ours {
+  font-weight: 700;
+}
+
+.bars .ours::after,
+.sizes .ours::before {
+  background: #12897b;
+}
+
+.sizes {
+  display: flex;
+  justify-content: center;
+  gap: 4rem;
+  min-height: 21rem;
+  border-top: var(--line) solid var(--ink);
+}
+
+.sizes li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sizes li::before {
+  content: "";
+  width: 6rem;
+  height: calc(var(--share) * 15rem);
+  margin-bottom: 0.5rem;
+  border-radius: 0 0 99px 99px;
+  background: var(--pale);
+  transform-origin: top;
+}
+
+.sizes b {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+table {
+  width: 100%;
+  max-width: 36rem;
+  margin-top: 1.25rem;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.4rem 0 0.4rem 1rem;
+  border-bottom: 2px solid #cfcbe3;
+  font-weight: 500;
+  text-align: right;
+}
+
+tr > :first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+tr > :nth-child(2) {
+  font-weight: 700;
+}
+
+ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem 2.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+ol li {
+  counter-increment: step;
+}
+
+ol b {
+  display: block;
+  font-size: 1.25rem;
+}
+
+ol b::before {
+  content: counter(step) ". ";
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  max-width: none;
 }
 
 a {
   color: inherit;
+  font-weight: 600;
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
+}
+
+/* Opening: the line draws itself, then the strokes drop from it and the word swings in. */
+@media (prefers-reduced-motion: no-preference) {
+  .opening .line {
+    animation: draw 0.45s ease-in both;
+    transform-origin: left;
+  }
+
+  .opening .line.over {
+    animation: draw 0.4s 0.45s ease-out both;
+  }
+
+  .opening .strokes li::before {
+    animation: drop 0.6s calc(0.75s + var(--turn) * 0.12s) cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    transform-origin: top;
+  }
+
+  .opening .word {
+    animation: swing 0.9s 0.95s ease-out both;
+  }
+
+  .word.changed {
+    animation: swing 0.8s ease-out both;
+  }
+
+  /* While the model downloads, the strokes sway in turn. */
+  .loading .strokes li::before {
+    animation: sway 1.8s calc(var(--turn) * 0.2s) ease-in-out infinite;
+    transform-origin: top;
+  }
+
+  .later .bars li::after,
+  .later .sizes li::before {
+    scale: 0 1;
+    transition: scale 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--turn, 0) * 0.08s);
+  }
+
+  .later .sizes li::before {
+    scale: 1 0;
+  }
+
+  .later .seen li::after,
+  .later .seen li::before {
+    scale: 1 1;
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes drop {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes swing {
+  0% {
+    opacity: 0;
+    transform: perspective(40rem) rotateX(-80deg);
+  }
+
+  45% {
+    opacity: 1;
+    transform: perspective(40rem) rotateX(22deg);
+  }
+
+  72% {
+    transform: perspective(40rem) rotateX(-9deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes sway {
+  50% {
+    transform: scaleY(1.3);
+  }
+}
+
+@media (max-width: 52rem) {
+  .stage {
+    grid-template:
+      "write" auto
+      "line" var(--line)
+      "act" auto
+      "mood" auto
+      "over" var(--line)
+      "strokes" minmax(21rem, auto)
+      / minmax(0, 1fr);
+  }
+
+  .stage::before {
+    grid-area: 4 / 1 / -1 / 2;
+  }
+
+  main {
+    gap: 3.5rem;
+    padding-top: 3.5rem;
+  }
+
+  main,
+  .wide,
+  ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
