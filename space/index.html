@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mizaaj: the mood of Hinglish text</title>
+    <meta name="description" content="Type Hinglish and see whether it reads as negative, neutral or positive. The model runs in your browser.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <img class="logo" src="logo.svg" alt="Mizaaj">
+      <h1>What mood is this Hinglish in?</h1>
+      <p class="intro">The model runs inside your browser. What you type stays on your device and is never stored.</p>
+
+      <form>
+        <label for="text" hidden>Your Hinglish sentence</label>
+        <textarea id="text" maxlength="280" placeholder="yaar aaj ka din bahut acha tha" aria-label="Your Hinglish sentence"></textarea>
+        <div class="line"></div>
+        <ul class="strokes" aria-label="Confidence for each mood">
+          <li data-label="negative"><output></output>Negative</li>
+          <li data-label="neutral"><output></output>Neutral</li>
+          <li data-label="positive"><output></output>Positive</li>
+        </ul>
+        <div class="action">
+          <button type="submit">Load the model ({size} MB)</button>
+          <p id="status" role="status">A one-time download, so Wi-Fi is best. A computer works better than a phone.</p>
+        </div>
+      </form>
+
+      <h2>Try one of these</h2>
+      <ul class="examples">
+        <li><button type="button">kya mast gaana hai yaar, dil khush ho gaya</button></li>
+        <li><button type="button">do ghante se line mein khade hain, koi sunne wala nahi</button></li>
+        <li><button type="button">kal meeting 4 baje hai, link bhej dena</button></li>
+        <li><button type="button">wah, phir se light chali gayi, kya baat hai</button></li>
+      </ul>
+
+      <section class="about">
+        <h2>How far to trust it</h2>
+        <p>This is a small model trained on about 13,000 public tweets. On {tweets} tweets it had not seen, it gave the right label {accuracy} of the time.</p>
+        <p>It often misses sarcasm and mixed feelings. A high confidence does not mean the answer is right. Do not use it to make decisions about people.</p>
+        <p><a href="https://huggingface.co/{model_id}">The model</a> and <a href="{github}">the code and results</a> are public.</p>
+      </section>
+    </main>
+  </body>
+</html>

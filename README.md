@@ -52,6 +52,18 @@ uv run python -m mizaaj.final_report                   # builds results/test.md
 uv run python -m mizaaj.errors                         # label the causes of 100 mistakes
 ```
 
+### Small version, speed and demo
+
+These need the folder of the trained model, from the training notebook's output on Kaggle.
+
+```bash
+MODEL=outputs/models/hing-roberta-lr2e-05-seed42
+uv run python -m mizaaj.onnx_model $MODEL    # makes the small version and scores it
+uv run python -m mizaaj.speed $MODEL         # times both versions on your CPU
+uv run python -m mizaaj.ship_report          # builds results/ship.md
+uv run python -m mizaaj.publish $MODEL --user your-name --local   # try the demo on your computer
+```
+
 ## Read more
 
 - [Data report](reports/data_report.md): what is in the dataset and what to watch out for

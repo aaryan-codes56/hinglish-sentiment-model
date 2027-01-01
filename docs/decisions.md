@@ -114,3 +114,17 @@ the same day. The prompts and the model did not change.
 
 All models score higher on the test tweets than on the validation tweets, the simple baseline included.
 So the test tweets are probably easier, and scores from the two sets should not be compared directly.
+
+## Milestone 7: small version and demo (2027-01-01)
+
+These rules were written before the small version had any score. The settings are in `configs/ship.yaml`.
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Store weights as 8-bit numbers and use the first version that loses at most 0.01 macro F1 on validation | One simple rule, fixed in advance. Only the chosen version answers the test tweets, once | Trying many versions and keeping the best test score |
+| Export with PyTorch's own ONNX exporter | It works with `transformers` 5.27.1 | `optimum-onnx` 0.1.0: needs `transformers` below 4.58 |
+| The exported model must repeat at least 99% of the saved validation answers | Catches a wrong download or a broken export | Assuming it worked |
+| The demo runs in the visitor's browser, on a static page | Hugging Face now needs a paid plan for demos that run on its servers. Static pages are free. What people type never leaves their device | A Gradio app on a server |
+| Ask before downloading the model in the demo | It is about 280 MB, which matters on mobile data | Starting the download when the page opens |
+| Replace names and links in the demo, like in the training tweets | The model never saw real names or links | Sending the text as typed |
+| Time the same 300 validation tweets that Gemini answered one at a time | The same work for every model | New tweets |

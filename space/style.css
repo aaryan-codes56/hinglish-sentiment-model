@@ -1,0 +1,211 @@
+@font-face {
+  font-family: "Baloo 2";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/baloo-2@5/files/baloo-2-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --ink: #221c3e;
+  --quiet: #5d567c;
+  --paper: #e9e8f4;
+  --sheet: #ffffff;
+  --negative: #d1483a;
+  --neutral: #e3a22b;
+  --positive: #12897b;
+  --line: 14px; /* the thick line every letter hangs from in Hindi script */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 1.0625rem/1.5 "Baloo 2", system-ui, sans-serif;
+}
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.logo {
+  display: block;
+  height: 3.25rem;
+}
+
+h1 {
+  margin: 2.5rem 0 0.25rem;
+  font-size: clamp(1.9rem, 6vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.intro {
+  margin: 0 0 1.75rem;
+  max-width: 36rem;
+  color: var(--quiet);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 6.5rem;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 1rem 1rem 0 0;
+  background: var(--sheet);
+  color: inherit;
+  font: 500 1.375rem/1.4 "Baloo 2", system-ui, sans-serif;
+  resize: none;
+}
+
+textarea::placeholder {
+  color: #77708f;
+}
+
+/* The line also fills up while the model downloads. */
+.line {
+  height: var(--line);
+  border-radius: 99px;
+  margin: 0 -0.5rem;
+  background: linear-gradient(var(--ink) 0 0) 0 / calc(var(--loaded, 0) * 100%) 100% no-repeat #b9b4d3;
+}
+
+.ready .line {
+  background: var(--ink);
+}
+
+.strokes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strokes li {
+  --length: calc(1.25rem + var(--share, 0) * 9.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--quiet);
+}
+
+.strokes li::before {
+  content: "";
+  width: 1.5rem;
+  height: var(--length);
+  border-radius: 0 0 99px 99px;
+  background: var(--colour);
+  transition: height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.strokes [data-label="negative"] { --colour: var(--negative); }
+.strokes [data-label="neutral"] { --colour: var(--neutral); }
+.strokes [data-label="positive"] { --colour: var(--positive); }
+
+.strokes output {
+  min-height: 1.3em;
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.strokes .best {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.strokes .best output {
+  font-size: 1.75rem;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button[type="submit"],
+.action button {
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--positive);
+  outline-offset: 3px;
+}
+
+#status {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+h2 {
+  margin: 3rem 0 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.examples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examples button {
+  width: 100%;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: #b0aacb;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.examples button:hover {
+  text-decoration-color: var(--ink);
+}
+
+.about p {
+  max-width: 38rem;
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strokes li::before {
+    transition: none;
+  }
+}

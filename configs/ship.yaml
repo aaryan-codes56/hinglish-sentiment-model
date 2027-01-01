@@ -1,0 +1,26 @@
+# Everything about the small version, its speed, and publishing. The rules were written before
+# the small version had any score.
+trained: configs/hing_roberta.yaml
+seed: 42                         # the published model is hing-roberta-seed42 (configs/final.yaml)
+folder: outputs/onnx             # large files, not in git
+results: results/ship
+output: results/ship.md
+
+# Ways to store the weights as 8-bit whole numbers. Use the first one that loses at most
+# `largest_drop` macro F1 on validation. Only that one answers the test tweets, once.
+versions:
+  - {name: int8, per_channel: false}              # one scale for each block of weights
+  - {name: int8-per-channel, per_channel: true}   # one scale for each row: finer, a bit larger
+largest_drop: 0.01
+
+# Speed: one comment at a time, on the same 300 validation tweets that Gemini answered one by one.
+warm_up: 20                      # first answers are slower, so they are not counted
+
+# Gemini 3.5 Flash-Lite, paid tier, US dollars per 1 million tokens.
+# Source: https://ai.google.dev/gemini-api/docs/pricing
+price:
+  checked: 2027-01-01
+  input: 0.30
+  output: 2.50
+
+repo_name: hinglish-sentiment    # on Hugging Face, for the model and for the demo
