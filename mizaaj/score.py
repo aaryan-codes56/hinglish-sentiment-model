@@ -39,11 +39,8 @@ def seed_groups(names: list[str]) -> dict[str, list[str]]:
 def seed_section(scores: dict[str, dict]) -> str:
     rows = []
     for model, names in seed_groups(list(scores)).items():
-        try:
-            mean, spread = mean_and_spread([scores[name]["macro_f1"] for name in names])
-            rows.append([model, len(names), f"{mean:.3f}", f"{spread:.3f}"])
-        except NotImplementedError:
-            rows.append([model, len(names), "not written yet", "not written yet"])
+        mean, spread = mean_and_spread([scores[name]["macro_f1"] for name in names])
+        rows.append([model, len(names), f"{mean:.3f}", f"{spread:.3f}"])
     if not rows:
         return ""
     table = markdown_table(["Model", "Seeds", "Mean macro F1", "Standard deviation"], rows)

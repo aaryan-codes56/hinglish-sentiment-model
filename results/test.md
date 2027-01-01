@@ -26,8 +26,8 @@ The model we publish is **hing-roberta-seed42**, chosen on validation scores.
 
 | Model | Seeds | Mean macro F1 | Standard deviation |
 | --- | --- | --- | --- |
-| hing-roberta | 3 | not written yet | not written yet |
-| qwen-lora | 3 | not written yet | not written yet |
+| hing-roberta | 3 | 0.740 | 0.001 |
+| qwen-lora | 3 | 0.706 | 0.016 |
 
 ## Main comparison
 

@@ -100,9 +100,7 @@ def paired_difference(truth, a, b, resamples: int, seed: int) -> tuple[float, fl
 
 
 def mean_and_spread(values: list[float]) -> tuple[float, float]:
-    """The mean and the sample standard deviation of the scores from several seeds.
-
-    YOUR PIECE FOR MILESTONE 3. The hand calculation in tests/test_scoring.py is the
-    specification. Note that it divides by n - 1, not n; be ready to explain why.
-    """
-    raise NotImplementedError
+    """The mean and the sample standard deviation of the scores from two or more seeds."""
+    mean = sum(values) / len(values)
+    squares = sum((value - mean) ** 2 for value in values)
+    return mean, (squares / (len(values) - 1)) ** 0.5

@@ -95,15 +95,9 @@ def test_paired_difference_finds_a_gap_that_separate_intervals_hide():
     assert 0 < low < difference < high
 
 
-# ---- Your piece: skipped until you write mean_and_spread(). ----
-
-
 def test_mean_and_spread_matches_a_hand_calculation():
     # Mean 0.70. Distances from it: -0.02, 0, +0.02. Squares add up to 0.0008.
     # Divide by 3 - 1 = 2 to get 0.0004; the square root is 0.02.
-    try:
-        mean, spread = mean_and_spread([0.68, 0.70, 0.72])
-    except NotImplementedError:
-        pytest.skip("mean_and_spread() is not written yet")
+    mean, spread = mean_and_spread([0.68, 0.70, 0.72])
     assert mean == pytest.approx(0.70)
     assert spread == pytest.approx(0.02)

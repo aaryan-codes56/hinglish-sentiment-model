@@ -23,8 +23,8 @@ used here.
 
 | Model | Seeds | Mean macro F1 | Standard deviation |
 | --- | --- | --- | --- |
-| hing-roberta | 3 | not written yet | not written yet |
-| qwen-lora | 3 | not written yet | not written yet |
+| hing-roberta | 3 | 0.674 | 0.004 |
+| qwen-lora | 3 | 0.637 | 0.005 |
 
 ## Which labels get confused
 
