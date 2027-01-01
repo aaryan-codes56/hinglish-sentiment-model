@@ -102,3 +102,7 @@ These rules were written before any test score existed. The settings are in `con
 | Show scores for tweets with and without a common Hindi word | About a quarter of the sampled tweets are not Hinglish. On those 200 tweets, 45 of the 56 that the rule marked as having no Hindi word were English | Removing tweets from the test set |
 | Error analysis on 100 random mistakes of the published model, one main cause each | A random sample lets us estimate the share of each cause | Picking interesting mistakes |
 | An AI assistant suggests the cause of each mistake, and a person reviews it and makes the final choice | Faster than starting from nothing. Seeing a suggestion can sway the person, so the report says how the labels were made | The first plan: a person labels all 100 without help |
+
+After the review: the first 10 mistakes were labelled by a person before any suggestion was shown, and 6
+of those 10 matched the AI's choice. With suggestions shown, 87 of the other 90 matched. So the suggestions
+probably swayed the choices, and the shares of each cause are rough.
