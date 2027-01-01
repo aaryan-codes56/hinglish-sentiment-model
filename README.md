@@ -7,7 +7,7 @@
 
 *Mizaaj* (मिज़ाज) means mood or temperament. The project labels Hinglish (Hindi in English letters, mixed with English) as negative, neutral or positive.
 
-**Status:** all four models are ready: a simple baseline, hing-roberta, a small Qwen model with LoRA, and Gemini with its prompts chosen. The final test comes next. Scores so far are on validation data only: see the [validation results](results/validation.md) and [Gemini's prompts](results/gemini_validation.md).
+**Status:** all four models are ready: a simple baseline, hing-roberta, a small Qwen model with LoRA, and Gemini with its prompts chosen. The final test is being run. Scores so far are on validation data only: see the [validation results](results/validation.md) and [Gemini's prompts](results/gemini_validation.md).
 
 ## Run it
 
@@ -37,6 +37,18 @@ uv run --env-file .env python -m mizaaj.gemini    # can be stopped and started a
 ```
 
 Every reply is saved in `results/gemini/`, without the tweets. On the free tier, Google may use what you send to improve its products.
+
+### Final test
+
+Each model answers the test tweets once. The rules are in `configs/final.yaml`. Scores are only calculated when every model has answered.
+
+```bash
+uv run python -m mizaaj.final baseline
+uv run --env-file .env python -m mizaaj.final gemini   # 447 requests
+# the trained models need a GPU: notebooks/kaggle_final_test.ipynb
+uv run python -m mizaaj.final_report                   # builds results/test.md
+uv run python -m mizaaj.errors                         # label the causes of 100 mistakes
+```
 
 ## Read more
 

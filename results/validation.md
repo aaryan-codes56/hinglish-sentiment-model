@@ -16,8 +16,8 @@ is only treated as real if its interval does not include 0.
 | baseline | 0.618 | 0.601 to 0.636 | reference | 0.615 | 0.614 | 0.628 | 0.551 | 0.675 | 0 |
 | most-common-label | 0.182 | 0.176 to 0.188 | -0.436 (-0.455 to -0.418) | 0.205 | 0.375 | 0.000 | 0.546 | 0.000 | 0 |
 
-These scores were used to choose settings, so they are slightly optimistic. The test split has not
-been used.
+These scores were used to choose settings, so they are slightly optimistic. The test split is not
+used here.
 
 ## Average over seeds
 

@@ -152,6 +152,15 @@ def connect(config: dict) -> Callable[[str, str], dict]:
     return send
 
 
+def open_gemini(config: dict) -> Gemini:
+    """Connect with the key from the environment, and load the replies saved so far."""
+    if not os.environ.get("GEMINI_API_KEY"):
+        raise SystemExit("No GEMINI_API_KEY found. See 'Gemini' in README.md.")
+    settings = f"{config['model']}|{config['thinking_level']}"
+    limits = config["requests_per_day"], config["requests_per_minute"]
+    return Gemini(connect(config), config["replies"], settings, *limits)
+
+
 def pick_sample(frame: pd.DataFrame, count: int, seed: int) -> pd.DataFrame:
     """A random sample with the same share of each label as the full split."""
     sample, _ = train_test_split(
@@ -341,14 +350,10 @@ def main() -> None:
         )
         return
 
-    if not os.environ.get("GEMINI_API_KEY"):
-        raise SystemExit("No GEMINI_API_KEY found. See 'Gemini' in README.md.")
+    gemini = open_gemini(config)
     splits = load_splits(data_config)
     held_out = [splits["validation"], splits["test"]]
     splits["train"] = without_near_copies(splits["train"], held_out, **data_config["near_copies"])
-    settings = f"{config['model']}|{config['thinking_level']}"
-    limits = config["requests_per_day"], config["requests_per_minute"]
-    gemini = Gemini(connect(config), config["replies"], settings, *limits)
     try:
         report = run(gemini, config, splits, load_config("configs/scoring.yaml"))
     except StopForNow as reason:

@@ -11,6 +11,7 @@ from transformers import (
 )
 
 from mizaaj.data import load_config
+from mizaaj.final import find_model, predict_trained
 from mizaaj.finetune import (
     load_model,
     load_trained,
@@ -160,6 +161,14 @@ def test_trial_stops_and_says_why_if_the_largest_batch_fails(config, monkeypatch
     monkeypatch.setattr(mizaaj.finetune, "train_once", lambda *_, **__: (failed, None))
     with pytest.raises(SystemExit, match="too big"):
         run_trial(config, TWEETS, TWEETS, check_largest_batch=True)
+
+
+def test_saved_lora_pieces_repeat_the_answers_they_gave_in_training(config, tmp_path):
+    run, labels = train_once(config, {"learning_rate": 1e-2}, 1, TWEETS, TWEETS, tmp_path)
+    assert run["status"] == "ok"
+    assert len(set(labels)) > 1  # not simply the same answer for everything
+    folder = find_model(tmp_path, "qwen-lora-lr0.01-seed1")
+    assert predict_trained(config, folder, TWEETS) == labels
 
 
 # ---- Your piece: skipped until you write trainable_share(). ----

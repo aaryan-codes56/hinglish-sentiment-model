@@ -85,3 +85,19 @@ These rules were written before any request was sent.
 After the run: the batching rule was met, so the final test sends 20 tweets per request. The
 prompts that go to the final test are `few-shot-24` and `zero-shot-short`. The numbers are in
 [results/gemini_validation.md](../results/gemini_validation.md).
+
+## Milestone 6: final test (2027-01-01)
+
+These rules were written before any test score existed. The settings are in `configs/final.yaml`.
+
+| Choice | Why | Rejected |
+|---|---|---|
+| Main comparison: hing-roberta, averaged over its 3 seeds, against Gemini with 24 examples | One question, fixed in advance. An average does not depend on a lucky seed | Picking the comparison after seeing the scores |
+| Publish hing-roberta seed 42 | It has the best validation score | Choosing by test score |
+| Save all answers first and score them together at the end | Nobody can react to early scores | Looking at each model as it finishes |
+| A loaded model must repeat at least 99% of its saved validation answers | Catches a wrong or damaged model before it sees the test tweets | Assuming the files are right |
+| Spelling test: a fixed list of 43 words, each spelling used in at least 20 training tweets | These are spellings people really use, so the meaning stays the same | Random typos, or rules that can create a different word |
+| Score the spelling test only on tweets that changed | Unchanged tweets would hide the effect | All tweets |
+| Spelling test for Gemini with one prompt only | 447 requests fit in one day of the free tier | Both prompts: two days |
+| Show scores for tweets with and without a common Hindi word | About a quarter of the sampled tweets are not Hinglish. On those 200 tweets, 45 of the 56 that the rule marked as having no Hindi word were English | Removing tweets from the test set |
+| Error analysis on 100 random mistakes of the published model, one main cause each | A random sample lets us estimate the share of each cause | Picking interesting mistakes |

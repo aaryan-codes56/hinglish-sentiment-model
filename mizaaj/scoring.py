@@ -63,18 +63,30 @@ def bootstrap_interval(truth, guess, resamples: int, seed: int) -> tuple[float, 
     return _bootstrap(lambda rows: macro_f1(truth[rows], guess[rows]), len(truth), resamples, seed)
 
 
-def paired_difference(truth, a, b, resamples: int, seed: int) -> tuple[float, float, float]:
-    """Macro F1 of a minus b, with a 95% interval.
+def average_difference(
+    truth, group_a: list, group_b: list, resamples: int, seed: int
+) -> tuple[float, float, float]:
+    """Average macro F1 of group a minus that of group b, with a 95% interval.
 
-    Both models are scored on the same redrawn tweets each time, so luck in which tweets
-    were drawn affects both equally. If the interval excludes 0, the gap is unlikely to be luck.
+    A group holds the answers of one model, or of the same model trained with several seeds.
+    All are scored on the same redrawn tweets each time, so luck in which tweets were drawn
+    affects both sides equally. If the interval excludes 0, the gap is unlikely to be luck.
     """
-    truth, a, b = np.asarray(truth), np.asarray(a), np.asarray(b)
+    truth = np.asarray(truth)
+    group_a, group_b = [np.asarray(a) for a in group_a], [np.asarray(b) for b in group_b]
+
+    def average(group, rows):
+        return sum(macro_f1(truth[rows], guess[rows]) for guess in group) / len(group)
 
     def gap(rows):
-        return macro_f1(truth[rows], a[rows]) - macro_f1(truth[rows], b[rows])
+        return average(group_a, rows) - average(group_b, rows)
 
     return gap(np.arange(len(truth))), *_bootstrap(gap, len(truth), resamples, seed)
+
+
+def paired_difference(truth, a, b, resamples: int, seed: int) -> tuple[float, float, float]:
+    """Macro F1 of model a minus model b, with a 95% interval."""
+    return average_difference(truth, [a], [b], resamples, seed)
 
 
 def mean_and_spread(values: list[float]) -> tuple[float, float]:

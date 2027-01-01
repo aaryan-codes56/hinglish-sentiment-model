@@ -1,0 +1,99 @@
+# Everything about the final test. Written and committed before any test score existed.
+seed: 42
+
+# The model we publish: the best validation score.
+published: hing-roberta-seed42
+
+# The main question: does our small model match Gemini? A name without a seed means the average
+# of its three seeds. All other comparisons are extra and are labelled that way.
+main_comparison: [hing-roberta, gemini-few-shot-24]
+other_comparisons:
+  - [hing-roberta-seed42, gemini-few-shot-24]
+  - [hing-roberta, gemini-zero-shot-short]
+  - [hing-roberta, qwen-lora]
+  - [hing-roberta, baseline]
+
+trained: [configs/hing_roberta.yaml, configs/qwen_lora.yaml]
+same_validation_answers: 0.99   # a loaded model must repeat this share of its saved answers
+
+# In requests: 149 per line, 447 in total, so it fits in one day of the free tier.
+gemini:
+  test: [few-shot-24, zero-shot-short]
+  test-respelled: [few-shot-24]
+
+# Spelling test. Every spelling below is used in at least 20 training tweets. Each of these words
+# in a test tweet is replaced by a random other spelling from its line. Left out on purpose:
+# spellings that are also another word, such as lie, ache, fir (police report) or kha (eat).
+spellings:
+  - [hai, h]                     # is
+  - [nahi, nahin, nhi]           # not
+  - [acha, achha, accha]         # good
+  - [bahut, bohot, bahot, bhot, bhut]   # very
+  - [kyun, kyu, kyon, kyo]       # why
+  - [kyunki, kyuki]              # because
+  - [bhi, bhe]                   # also
+  - [kuch, kuchh, kch]           # some
+  - [yeh, ye]                    # this
+  - [woh, wo, vo]                # that
+  - [hum, ham]                   # we
+  - [tum, tm]                    # you
+  - [humare, hamare]             # our
+  - [aapka, apka]                # your
+  - [aapke, apke]
+  - [aapki, apki]
+  - [aapko, apko]                # to you
+  - [kar, kr]                    # do
+  - [karo, kro]
+  - [karna, krna]
+  - [karne, krne]
+  - [karta, krta]
+  - [karte, krte]
+  - [raha, rha]                  # -ing
+  - [rahe, rhe]
+  - [rahi, rhi]
+  - [gaya, gya]                  # went
+  - [gaye, gye]
+  - [gayi, gyi]
+  - [jab, jb]                    # when
+  - [agar, agr]                  # if
+  - [abhi, abi]                  # now
+  - [phir, phr]                  # then
+  - [sab, sb]                    # all
+  - [aaj, aj]                    # today
+  - [haan, han]                  # yes
+  - [sath, saath]                # with
+  - [pata, pta]                  # know
+  - [jaise, jese]                # like
+  - [zyada, jyada]               # more
+  - [chahiye, chaiye]            # should
+  - [pyaar, pyar]                # love
+  - [desh, des]                  # country
+
+# A tweet with none of these words is probably plain English. On the 200 labelled training tweets
+# this rule marked 56, of which 45 were English.
+hindi_words: >-
+  hai h hain hei ka ki ke ko se mein mai main hum ham tum aap ap ye yeh wo woh vo kya kyu kyun
+  kyon kyo nahi nahin nhi bhi aur ho hona hota hoti hote hoga hogi hoge tha thi raha rahe rahi
+  rha rhe rhi kar kr karo karna karne karte karta karke kiya kiye gaya gaye gayi gya liye koi
+  kuch sab sabko sabhi ek apna apne apni mera mere meri tera tere teri mujhe tumhe hamare hamara
+  humare iska iske iski uska uske uski unka jo jab tab toh agar lekin par pe wala wale wali bahut
+  bhai log logo desh acha achha accha aise kaise jaise abhi phir ab ji jai diya diye kab kaun
+  yaar dil din baat ne na hi kisi sirf isliye kyunki mat dekho bolo sahi pyar pyaar zindagi dua
+  mubarak shukriya janta sarkar
+
+# Error analysis: a random sample of the published model's mistakes, labelled by a person.
+errors:
+  sample: 100
+  labels: data/error_causes.csv   # row numbers and causes only, no tweets
+  output: results/errors.md
+  causes:
+    - sarcasm
+    - mixed feelings
+    - wrong original label
+    - missing context
+    - not Hinglish
+    - clear tweet, the model is simply wrong
+    - other
+
+checks: results/final_checks.jsonl
+output: results/test.md
