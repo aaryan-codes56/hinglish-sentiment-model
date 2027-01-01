@@ -55,11 +55,7 @@ def test_no_exact_text_is_in_two_real_splits(splits, a, b):
 
 @pytest.mark.parametrize(("a", "b"), PAIRS)
 def test_no_normalized_text_is_in_two_real_splits(splits, a, b):
-    try:
-        shared = shared_texts(splits[a], splits[b], key=normalize_text)
-    except NotImplementedError:
-        pytest.skip("normalize_text() is not written yet")
-    assert shared == set()
+    assert shared_texts(splits[a], splits[b], key=normalize_text) == set()
 
 
 def test_cleaned_training_data_has_no_near_copy_of_validation_or_test(splits, config):

@@ -51,4 +51,4 @@ We used the free tier, so we paid nothing.
 
 ## Confidence
 
-Not written yet.
+On the test tweets, the average confidence is 81% when the answer is right and 69% when it is wrong.

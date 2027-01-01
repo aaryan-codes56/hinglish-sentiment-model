@@ -99,24 +99,17 @@ def test_cost_by_hand():
     assert cost_per_1000([reply, reply], 40, price) == pytest.approx(0.0275)
 
 
-# ---- Your piece: skipped until you write softmax(). ----
-
-
-def confidences(rows):
-    try:
-        return softmax(np.array(rows))
-    except NotImplementedError:
-        pytest.skip("softmax() is not written yet")
+# ---- Confidence ----
 
 
 def test_softmax_by_hand():
     # e^0 = 1 and e^ln(2) = 2, so the row [0, 0, ln 2] becomes [1, 1, 2] / 4
-    result = confidences([[0, 0, np.log(2)], [5, 5, 5]])
+    result = softmax(np.array([[0, 0, np.log(2)], [5, 5, 5]]))
     np.testing.assert_allclose(result, [[0.25, 0.25, 0.5], [1 / 3, 1 / 3, 1 / 3]])
 
 
 def test_softmax_survives_very_large_scores():
-    np.testing.assert_allclose(confidences([[1000, 1000, -1000]]), [[0.5, 0.5, 0]])
+    np.testing.assert_allclose(softmax(np.array([[1000, 1000, -1000]])), [[0.5, 0.5, 0]])
 
 
 # ---- Publishing ----

@@ -192,13 +192,7 @@ def test_only_replies_used_in_this_run_count_towards_its_dates(tmp_path):
     assert again.dates_used() == ("2026-12-31", "2026-12-31")
 
 
-# ---- Your piece: skipped until you write agreement(). ----
-
-
 def test_agreement_is_the_share_of_equal_answers():
-    try:
-        assert agreement([0, 1, 2, 2], [0, 1, 2, 0]) == pytest.approx(0.75)
-    except NotImplementedError:
-        pytest.skip("agreement() is not written yet")
+    assert agreement([0, 1, 2, 2], [0, 1, 2, 0]) == pytest.approx(0.75)
     with pytest.raises(ValueError):
         agreement([0, 1], [0])

@@ -1,6 +1,7 @@
 """Small text helpers used to compare tweets."""
 
 import re
+import unicodedata
 
 # Placeholders the dataset authors put in place of names, links, addresses and numbers.
 MASKS = re.compile(r"@USER\b|\b(?:HTTPURL|ADDRESS|NUMBER)\b")
@@ -14,18 +15,16 @@ def strip_masks(text: str) -> str:
 def normalize_text(text: str) -> str:
     """Reduce a tweet to the form used to decide whether two tweets are the same.
 
-    YOUR PIECE FOR MILESTONE 1. Two tweets that differ only in capitals, spaces,
-    punctuation, emojis, masks or a leading "RT" must give the same result.
-    The examples in tests/test_text.py are the specification.
-
-    Steps:
-      1. remove the masks (strip_masks above)
-      2. drop "RT" if it is the first word
-      3. make it lower case
-      4. keep only letters, digits and Hindi vowel signs
-
-    Hint for step 4: unicodedata.category(ch) starts with "L" for letters, "N" for
-    numbers and "M" for marks such as Hindi vowel signs. One emoji-related mark, the
-    variation selector U+FE0F, is also an "M", so think about whether to keep it.
+    Tweets that differ only in capitals, spaces, punctuation, emojis, masks or a leading
+    "RT" give the same result.
     """
-    raise NotImplementedError
+    words = strip_masks(text).lower().split()
+    if words[:1] == ["rt"]:
+        words = words[1:]
+    return "".join(ch for ch in "".join(words) if is_letter_or_digit(ch))
+
+
+def is_letter_or_digit(ch: str) -> bool:
+    """True for letters, digits and marks such as Hindi vowel signs (की is not का)."""
+    # U+FE0F is an invisible mark that belongs to emojis, not to words.
+    return unicodedata.category(ch)[0] in "LNM" and ch != "\ufe0f"

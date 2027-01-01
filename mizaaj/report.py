@@ -39,10 +39,7 @@ def split_table(splits: dict[str, pd.DataFrame]) -> str:
 def leakage_table(splits: dict[str, pd.DataFrame], ngram: int, threshold: float) -> str:
     rows = []
     for a, b in PAIRS:
-        try:
-            normalized = len(shared_texts(splits[a], splits[b], key=normalize_text))
-        except NotImplementedError:
-            normalized = "not measured yet"
+        normalized = len(shared_texts(splits[a], splits[b], key=normalize_text))
         near = near_copies(splits[a], splits[b], ngram, threshold)
         exact = len(shared_texts(splits[a], splits[b]))
         rows.append([f"{a} / {b}", exact, normalized, near["target"].nunique()])

@@ -85,13 +85,10 @@ def load_trained(config: dict, folder: str | Path):
 
 
 def trainable_share(model: torch.nn.Module) -> float:
-    """The share of the model's weights that training can change, from 0 to 1.
-
-    YOUR PIECE FOR MILESTONE 4. model.parameters() gives every block of weights.
-    block.numel() is how many numbers are in it, and block.requires_grad says whether
-    training can change it. The hand calculation is in tests/test_lora.py.
-    """
-    raise NotImplementedError
+    """The share of the model's weights that training can change, from 0 to 1."""
+    blocks = list(model.parameters())
+    trainable = sum(block.numel() for block in blocks if block.requires_grad)
+    return trainable / sum(block.numel() for block in blocks)
 
 
 def tokenize(frame: pd.DataFrame, tokenizer, max_length: int) -> Dataset:

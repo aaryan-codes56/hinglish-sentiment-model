@@ -171,15 +171,8 @@ def test_saved_lora_pieces_repeat_the_answers_they_gave_in_training(config, tmp_
     assert predict_trained(config, folder, TWEETS) == labels
 
 
-# ---- Your piece: skipped until you write trainable_share(). ----
-
-
 def test_trainable_share_matches_a_hand_calculation():
     # First layer: 4 x 2 weights + 2 biases = 10, frozen. Second: 2 x 1 + 1 = 3, trainable.
     model = torch.nn.Sequential(torch.nn.Linear(4, 2), torch.nn.Linear(2, 1))
     model[0].requires_grad_(False)
-    try:
-        share = trainable_share(model)
-    except NotImplementedError:
-        pytest.skip("trainable_share() is not written yet")
-    assert share == pytest.approx(3 / 13)
+    assert trainable_share(model) == pytest.approx(3 / 13)

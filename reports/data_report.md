@@ -18,9 +18,9 @@ SemEval-2020 Task 9.
 
 | Splits | Same text | Same normalized text | Second-split tweets with a near-copy |
 | --- | --- | --- | --- |
-| train / validation | 0 | not measured yet | 12 |
-| train / test | 0 | not measured yet | 14 |
-| validation / test | 0 | not measured yet | 6 |
+| train / validation | 0 | 0 | 12 |
+| train / test | 0 | 0 | 14 |
+| validation / test | 0 | 0 | 6 |
 
 A near-copy is a pair of tweets with a similarity of at least 0.8, based on the
 5-character pieces they share. Some are real copies with small edits; others only

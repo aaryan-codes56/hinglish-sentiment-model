@@ -233,19 +233,8 @@ def classify(
 
 
 def agreement(a: list[int], b: list[int]) -> float:
-    """The share of tweets that got the same label in both lists, from 0 to 1.
-
-    YOUR PIECE FOR MILESTONE 5. Raise ValueError if the lists have different lengths.
-    The example is in tests/test_gemini.py.
-    """
-    raise NotImplementedError
-
-
-def show_agreement(a: list[int], b: list[int]) -> str:
-    try:
-        return f"{agreement(a, b):.1%}"
-    except NotImplementedError:
-        return "not written yet"
+    """The share of tweets that got the same label in both lists, from 0 to 1."""
+    return sum(x == y for x, y in zip(a, b, strict=True)) / len(a)
 
 
 def run(gemini: Gemini, config: dict, splits: dict[str, pd.DataFrame], scoring: dict) -> str:
@@ -301,7 +290,7 @@ def run(gemini: Gemini, config: dict, splits: dict[str, pd.DataFrame], scoring: 
         else "The interval includes 0, so we found no sign that batching changes the score."
     )
     repeat_rows = [
-        [f"1 and {n + 1}", show_agreement(repeats[0], labels)]
+        [f"1 and {n + 1}", f"{agreement(repeats[0], labels):.1%}"]
         for n, labels in enumerate(repeats[1:], 1)
     ]
     return f"""# Choosing Gemini's prompt
@@ -329,7 +318,7 @@ For the final test we use the best prompt of each kind: **{zero_shot}** and **{f
 - Macro F1: {score(part_truth, together)["macro_f1"]:.3f} together,
   {score(part_truth, alone)["macro_f1"]:.3f} alone
 - Difference: {gap:+.3f} (95% interval {low:+.3f} to {high:+.3f})
-- Same answer both ways: {show_agreement(together, alone)}
+- Same answer both ways: {agreement(together, alone):.1%}
 
 {verdict}
 

@@ -45,11 +45,10 @@ def majority_label(train: pd.DataFrame) -> int:
 def top_words(names: list[str], weights: list[list[float]], label: int, count: int) -> list[str]:
     """The `count` words that push the model most strongly toward `label`, strongest first.
 
-    YOUR PIECE FOR MILESTONE 2. `weights[label][i]` is the weight of the word `names[i]`
-    for that label; a large positive weight pushes toward it. The example in
-    tests/test_baseline.py is the specification.
+    `weights[label][i]` is the weight of the word `names[i]` for that label.
     """
-    raise NotImplementedError
+    strongest = sorted(zip(weights[label], names, strict=True), reverse=True)[:count]
+    return [name for _, name in strongest]
 
 
 def try_settings(

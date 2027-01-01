@@ -16,14 +16,10 @@ from mizaaj.speed import single_tweets
 
 
 def softmax(scores: np.ndarray) -> np.ndarray:
-    """Turn raw scores into confidences between 0 and 1 that add up to 1 in each row.
-
-    YOUR PIECE FOR MILESTONE 7. `scores` has one row per tweet and one column per label.
-    Raise e to the power of every score, then divide each row by its own sum. Very large
-    scores must not overflow: what happens if you first subtract the largest score of each
-    row? The hand calculation is in tests/test_ship.py.
-    """
-    raise NotImplementedError
+    """Turn raw scores into confidences between 0 and 1 that add up to 1 in each row."""
+    # Subtracting the largest score does not change the answer, but keeps e^score from overflowing.
+    powers = np.exp(scores - scores.max(axis=1, keepdims=True))
+    return powers / powers.sum(axis=1, keepdims=True)
 
 
 def middle_and_slow(seconds: list[float]) -> tuple[float, float]:
@@ -49,10 +45,7 @@ def saved_replies(gemini: Gemini, system: str, frame: pd.DataFrame, per_request:
 def confidence_section(path: Path, truth: np.ndarray) -> str:
     saved = pd.read_csv(path)
     right = saved["prediction"].to_numpy() == truth
-    try:
-        confidence = softmax(saved[LABELS].to_numpy()).max(axis=1)
-    except NotImplementedError:
-        return "Not written yet."
+    confidence = softmax(saved[LABELS].to_numpy()).max(axis=1)
     return (
         f"On the test tweets, the average confidence is {confidence[right].mean():.0%} when the "
         f"answer is right and {confidence[~right].mean():.0%} when it is wrong."

@@ -11,9 +11,6 @@ def test_strip_masks_keeps_ordinary_words_that_contain_a_placeholder():
     assert strip_masks("PHONENUMBERS do") == "PHONENUMBERS do"
 
 
-# ---- Your piece: these are skipped until you write normalize_text(). ----
-
-
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
@@ -26,11 +23,9 @@ def test_strip_masks_keeps_ordinary_words_that_contain_a_placeholder():
         ("2019 mein", "2019mein"),
         ("की", "की"),  # Hindi vowel signs matter: की is not का
         ("😂😂", ""),
+        ("rt Kya baat hai", "kyabaathai"),  # RT in small letters is dropped too
+        ("kya baat hai ❤️", "kyabaathai"),  # this emoji carries an invisible mark
     ],
 )
 def test_normalize_text(text, expected):
-    try:
-        result = normalize_text(text)
-    except NotImplementedError:
-        pytest.skip("normalize_text() is not written yet")
-    assert result == expected
+    assert normalize_text(text) == expected

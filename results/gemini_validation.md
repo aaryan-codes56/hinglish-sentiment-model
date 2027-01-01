@@ -37,7 +37,7 @@ For the final test we use the best prompt of each kind: **zero-shot-short** and 
 - Macro F1: 0.679 together,
   0.669 alone
 - Difference: +0.009 (95% interval -0.021 to +0.039)
-- Same answer both ways: not written yet
+- Same answer both ways: 91.0%
 
 The interval includes 0, so we found no sign that batching changes the score.
 
@@ -47,5 +47,5 @@ The best prompt was asked 3 times, with the same tweets in the same groups.
 
 | Rounds | Same answer |
 | --- | --- |
-| 1 and 2 | not written yet |
-| 1 and 3 | not written yet |
+| 1 and 2 | 94.2% |
+| 1 and 3 | 94.4% |

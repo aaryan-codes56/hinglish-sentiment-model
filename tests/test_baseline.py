@@ -50,14 +50,7 @@ def test_a_failing_run_is_reported_and_does_not_crash(baseline_config):
     assert predictions is None
 
 
-# ---- Your piece: skipped until you write top_words(). ----
-
-
 def test_top_words_lists_the_strongest_words_first():
     names = ["acha", "bura", "hai", "kal"]
     weights = [[-2.0, 3.0, 0.1, 0.5], [0.0, 0.0, 0.2, 1.0], [4.0, -3.0, 0.3, 1.5]]
-    try:
-        result = top_words(names, weights, label=2, count=2)
-    except NotImplementedError:
-        pytest.skip("top_words() is not written yet")
-    assert result == ["acha", "kal"]
+    assert top_words(names, weights, label=2, count=2) == ["acha", "kal"]
