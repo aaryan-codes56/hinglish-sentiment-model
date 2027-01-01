@@ -59,6 +59,20 @@ def confidence_section(path: Path, truth: np.ndarray) -> str:
     )
 
 
+def browser_section(path: Path, validation: pd.DataFrame, small: np.ndarray, settings: dict) -> str:
+    """How close the demo's answers are to those of the same model in Python."""
+    saved = pd.read_csv(path)
+    rows = validation.index.get_indexer(saved["row"])
+    truth, here = validation["label"].to_numpy()[rows], saved["prediction"].to_numpy()
+    gap, low, high = paired_difference(truth, here, small[rows], **settings)
+    return (
+        f"The demo runs the small version in the visitor's browser, which rounds some numbers\n"
+        f"differently. We ran {len(saved)} random validation tweets through it once, in Chrome. "
+        f"{np.mean(here == small[rows]):.1%} of\nthe answers were the same as in Python. Macro F1 "
+        f"changed by {gap:+.3f} (95% interval {low:+.3f} to {high:+.3f})."
+    )
+
+
 def build_report(splits: dict, ship: dict, final: dict, scoring: dict, gemini_config: dict) -> str:
     results, predictions = Path(ship["results"]), Path(scoring["predictions"])
     facts = json.loads((results / "version.json").read_text())
@@ -76,6 +90,10 @@ def build_report(splits: dict, ship: dict, final: dict, scoring: dict, gemini_co
         change = [f"{gap:+.3f}", f"{low:+.3f} to {high:+.3f}", f"{np.mean(full == small):.1%}"]
         rows.append([split, *scores, *change])
     header = ["Tweets", "Original", "Small", "Change", "95% interval", "Same answer"]
+
+    validation = splits["validation"]
+    answers = load_predictions(results / f"validation-{facts['chosen']}.csv", validation)
+    browser = browser_section(results / "browser-validation.csv", validation, answers, settings)
 
     # Gemini's prompt with the best validation score, on single tweets and in groups.
     name = final["gemini"]["test-respelled"][0]
@@ -124,6 +142,10 @@ Macro F1:
 
 {markdown_table(header, rows)}
 
+## In the browser
+
+{browser}
+
 ## Speed
 
 One comment at a time, {len(alone)} validation tweets, the same ones for every model.
@@ -131,7 +153,8 @@ One comment at a time, {len(alone)} validation tweets, the same ones for every m
 {markdown_table(["Model", "Where", "Median", "95% are faster than"], speed_rows)}
 
 Gemini's time includes the trip over the internet, from India on the free tier. It counts only
-requests that got an answer. Our times do not include any internet trip.
+requests that got an answer. Our times do not include any internet trip. They were
+measured while the computer was in normal use, so they can vary a little from run to run.
 
 ## Cost of 1,000 comments
 

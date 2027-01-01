@@ -68,7 +68,10 @@ for (const example of document.querySelectorAll(".examples button")) {
 worker.onmessage = ({ data }) => {
   if (data.type === "progress") {
     const mb = (bytes) => Math.round(bytes / 1e6);
-    status.textContent = `Downloading the model: ${mb(data.loaded)} of ${mb(data.total)} MB`;
+    status.textContent =
+      data.loaded < data.total || data.total < 1e8 // the small files arrive first
+        ? `Downloading the model: ${mb(data.loaded)} of ${mb(data.total)} MB`
+        : "Downloaded. Getting it ready, which can take half a minute.";
     form.style.setProperty("--loaded", data.loaded / data.total);
     return;
   }

@@ -128,3 +128,8 @@ These rules were written before the small version had any score. The settings ar
 | Ask before downloading the model in the demo | It is about 280 MB, which matters on mobile data | Starting the download when the page opens |
 | Replace names and links in the demo, like in the training tweets | The model never saw real names or links | Sending the text as typed |
 | Time the same 300 validation tweets that Gemini answered one at a time | The same work for every model | New tweets |
+
+After the run: the plain `int8` version lost just under 0.01 on validation, so the rule chose it and the
+finer version was not tried. On validation the small drop is real: its interval does not include 0. The
+speed test was run again because the computer was very busy the first time. The numbers are in
+[results/ship.md](../results/ship.md).

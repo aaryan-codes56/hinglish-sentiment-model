@@ -7,9 +7,9 @@
 
 *Mizaaj* (मिज़ाज) means mood or temperament. The project labels Hinglish (Hindi in English letters, mixed with English) as negative, neutral or positive.
 
-**Status:** the final test is done. On 2,970 unseen tweets we found no clear difference between our fine-tuned hing-roberta and Gemini with 24 examples. hing-roberta scored clearly higher than our small Qwen model and the simple baseline. Next: speed, cost and a live demo.
+**Status:** the final test is done. On 2,970 unseen tweets we found no clear difference between our fine-tuned hing-roberta and Gemini with 24 examples. hing-roberta scored clearly higher than our small Qwen model and the simple baseline. A 4 times smaller version answers in a few milliseconds on a laptop. Next: the final write-up.
 
-See the [final test](results/test.md), [why the model makes mistakes](results/errors.md), the [validation results](results/validation.md) and [how Gemini's prompt was chosen](results/gemini_validation.md).
+See the [final test](results/test.md), [size, speed and cost](results/ship.md), [why the model makes mistakes](results/errors.md), the [validation results](results/validation.md) and [how Gemini's prompt was chosen](results/gemini_validation.md).
 
 ## Run it
 
