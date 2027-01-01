@@ -205,7 +205,7 @@ h2 {
 
 .word {
   color: var(--colour);
-  font-size: clamp(4.5rem, 10.5vw, 9rem);
+  font-size: clamp(4.25rem, 8.6vw, 8rem);
   font-weight: 700;
   line-height: 1.15;
   white-space: nowrap;

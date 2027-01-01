@@ -128,6 +128,7 @@ def build_report(
         ["Ours", "No price per comment: it runs on your own computer"],
     ]
     summary = {
+        "original_ms": middle_and_slow(speed["seconds"]["original"])[0],
         "small_ms": middle_and_slow(speed["seconds"]["small"])[0],
         "gemini_ms": middle_and_slow([reply["seconds"] for reply in alone])[0],
         "gemini_cost_single": single,

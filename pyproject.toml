@@ -22,7 +22,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=9.2", "ruff>=0.17"]
+dev = [
+    "matplotlib>=3.10",
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
 
 [tool.uv]
 package = false  # run from the project folder; nothing to install

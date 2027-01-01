@@ -1,17 +1,109 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/mizaaj-wordmark-dark.svg">
-  <img src="assets/logo/mizaaj-wordmark.svg" alt="Mizaaj" width="360">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/mizaaj-wordmark-dark.svg">
+    <img src="assets/logo/mizaaj-wordmark.svg" alt="Mizaaj" width="360">
+  </picture>
+</p>
 
-**Can a small model we train ourselves match a large general model at reading the mood of Hinglish, and at what speed and cost?**
+**A small model fine-tuned on Hinglish tweets scored about the same as Gemini 3.5 Flash-Lite: 0.740 against 0.735 macro F1 on 2,970 unseen tweets, a gap too small to call.**
+**Shrunk to 280 MB, it runs inside a web browser, with no server and no fee.**
 
-*Mizaaj* (मिज़ाज) means mood or temperament. The project labels Hinglish (Hindi in English letters, mixed with English) as negative, neutral or positive.
+<p align="center">
+  <a href="https://huggingface.co/spaces/aaryan090606/hinglish-sentiment"><b>Try the live demo</b></a> &nbsp;|&nbsp;
+  <a href="https://huggingface.co/aaryan090606/hinglish-sentiment"><b>Get the model</b></a> &nbsp;|&nbsp;
+  <a href="results/test.md"><b>Full test results</b></a>
+</p>
 
-**Status:** the final test is done. On 2,970 unseen tweets we found no clear difference between our fine-tuned hing-roberta and Gemini with 24 examples. hing-roberta scored clearly higher than our small Qwen model and the simple baseline. A 4 times smaller version answers in a few milliseconds on a laptop. Next: the final write-up.
+<p align="center">
+  <a href="https://huggingface.co/spaces/aaryan090606/hinglish-sentiment"><img src="assets/readme/demo.gif" alt="The demo reads four Hinglish sentences and shows the mood of each" width="800"></a>
+  <br><sub>The last sentence is sarcastic, and the model gets it wrong. Sarcasm is still hard for it.</sub>
+</p>
 
-See the [final test](results/test.md), [size, speed and cost](results/ship.md), [why the model makes mistakes](results/errors.md), the [validation results](results/validation.md) and [how Gemini's prompt was chosen](results/gemini_validation.md).
+*Mizaaj* (मिज़ाज) means mood. The project reads Hinglish, which is Hindi in English letters mixed with English, and labels it negative, neutral or positive. The question: **can a small model we train ourselves match a large general one, and at what speed and cost?**
 
-## Run it
+## Results
+
+<!-- results -->
+| Model | Macro F1 | 95% interval | F1 negative | F1 neutral | F1 positive |
+| --- | --- | --- | --- | --- | --- |
+| hing-roberta, average of 3 runs | **0.740** | 0.726 to 0.754 | 0.775 | 0.657 | 0.790 |
+| hing-roberta, published run | **0.739** | 0.723 to 0.754 | 0.774 | 0.649 | 0.794 |
+| hing-roberta, small version | **0.732** | 0.717 to 0.747 | 0.770 | 0.637 | 0.789 |
+| Gemini, 24 examples | **0.735** | 0.719 to 0.750 | 0.784 | 0.611 | 0.809 |
+| Gemini, short prompt | **0.707** | 0.691 to 0.724 | 0.772 | 0.546 | 0.803 |
+| Qwen with LoRA, average of 3 runs | **0.706** | 0.693 to 0.720 | 0.734 | 0.611 | 0.773 |
+| Simple baseline | **0.686** | 0.670 to 0.702 | 0.710 | 0.615 | 0.732 |
+<!-- /results -->
+
+![Macro F1 of every model with its 95% interval](assets/readme/results.svg)
+
+- **hing-roberta and Gemini:** the difference is +0.006, with a 95% interval from -0.010 to +0.022. That is no clear difference, in either direction.
+- **hing-roberta beat the rest clearly:** the small Qwen model, the baseline, and Gemini with a short prompt.
+- **Examples in the prompt matter:** Gemini scored 0.735 with 24 example tweets and 0.707 with a short prompt.
+
+The comparison was fixed [before any test score existed](configs/final.yaml), and each model answered the test tweets once.
+
+### They fail in different ways
+
+![Share of each true label that hing-roberta and Gemini gave each answer](assets/readme/confusion.svg)
+
+Gemini finds more of the negative and positive tweets, but it often calls neutral tweets negative. hing-roberta is better at leaving neutral tweets neutral.
+
+## Size, speed and cost
+
+<!-- speed -->
+|  | hing-roberta | Small version | Gemini, 24 examples |
+| --- | --- | --- | --- |
+| Size | 1,112 MB | **280 MB** | runs at Google |
+| Typical time for one comment | 19.9 ms | **7.8 ms** | 1,140 ms |
+| Fee for 1,000 comments | none | none | $0.08 to $0.43 |
+<!-- /speed -->
+
+Our times are from an Apple M3 laptop processor, one comment at a time. Gemini's time includes the trip over the internet from India. Its fee uses the paid prices of 1 January 2027, with 20 comments in a request or one. In a browser the small version is slower, at roughly 60 to 95 ms on the same laptop.
+
+Shrinking stores the weights as 8-bit numbers. It cost 0.007 macro F1 on the test tweets (95% interval -0.016 to +0.002). [More about size, speed and cost](results/ship.md).
+
+## What we learned
+
+**The newer model did not win.** Qwen3.5-0.8B is newer, but hing-roberta had already read a lot of Hinglish. Qwen was best after two passes over the tweets, then got worse while it memorised them.
+
+![Validation macro F1 after each pass over the training tweets](assets/readme/training.svg)
+
+**Many "mistakes" are not the model's fault.** We sorted 100 random mistakes of the published model by cause. Almost a third looked like wrong labels in the dataset.
+
+![Causes of 100 mistakes](assets/readme/mistakes.svg)
+
+<sub>An AI assistant suggested the causes, and a person reviewed all 100 and made the final choice. Someone else might choose differently. <a href="results/errors.md">Details</a>.</sub>
+
+**Spelling hardly matters.** Hinglish has no fixed spelling (*nahi*, *nahin*, *nhi*). Changing common words to other usual spellings in 1,844 test tweets had no clear effect on any model's score.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[18,920 tweets] --> B[Check for copies<br>between splits]
+    B --> C[Train and tune<br>on validation tweets]
+    C --> D[One final test<br>for every model]
+    D --> E[Shrink to 280 MB]
+    E --> F[Demo in<br>the browser]
+```
+
+| Model | What it is | How it was set up |
+| --- | --- | --- |
+| Simple baseline | Word and letter statistics with logistic regression | Settings chosen on validation tweets |
+| hing-roberta | A language model already trained on Hinglish | All weights trained, 3 learning rates, 3 seeds |
+| Qwen3.5-0.8B | A newer general language model | LoRA: only small added parts trained, 3 learning rates, 3 seeds |
+| Gemini 3.5 Flash-Lite | A large general model from Google | 4 prompts compared on validation tweets |
+
+## Limits
+
+- The dataset kept only tweets where both annotators agreed, so real comments are probably harder.
+- About a quarter of a small sample was not Hinglish. We kept such tweets in the test and [report them separately](results/test.md).
+- Gemini may have seen this public dataset in its own training.
+- All models scored higher on the test tweets than on the validation tweets, so the test tweets are probably easier.
+- The model often misses sarcasm and mixed feelings. Do not use it to make decisions about people.
+
+## Run it yourself
 
 You need [uv](https://docs.astral.sh/uv/). The dataset is a 1.5 MB download.
 
@@ -64,11 +156,25 @@ uv run python -m mizaaj.ship_report          # builds results/ship.md
 uv run python -m mizaaj.publish $MODEL --user your-name --local   # try the demo on your computer
 ```
 
-## Read more
+### Charts and tables on this page
 
-- [Data report](reports/data_report.md): what is in the dataset and what to watch out for
-- [Decisions](docs/decisions.md): what we chose, why, and what we rejected
+```bash
+uv run python -m mizaaj.readme
+```
 
-## Data credit
+## What is where
 
-[SentiMixHinglishClassification](https://huggingface.co/datasets/sameerchoudhary67/SentiMixHinglishClassification) (CC BY 4.0), a cleaned copy of the Hinglish data from [SemEval-2020 Task 9](https://aclanthology.org/2020.semeval-1.100/) (Patwa et al., 2020).
+| Folder | What it holds |
+| --- | --- |
+| [`mizaaj/`](mizaaj) | All the code |
+| [`configs/`](configs) | Every setting and rule |
+| [`results/`](results) | Saved answers of every model, and the reports built from them |
+| [`notebooks/`](notebooks) | Start the training on a free Kaggle GPU |
+| [`space/`](space) | The demo page |
+| [`tests/`](tests) | Tests, including the checks for copies between splits |
+| [`docs/decisions.md`](docs/decisions.md) | What we chose, why, and what we rejected |
+| [`reports/data_report.md`](reports/data_report.md) | What is in the dataset |
+
+## Credit
+
+Data: [SentiMixHinglishClassification](https://huggingface.co/datasets/sameerchoudhary67/SentiMixHinglishClassification) (CC BY 4.0), a cleaned copy of the Hinglish data from [SemEval-2020 Task 9](https://aclanthology.org/2020.semeval-1.100/) (Patwa et al., 2020). Base model: [hing-roberta](https://huggingface.co/l3cube-pune/hing-roberta) (CC BY 4.0) by L3Cube Pune.

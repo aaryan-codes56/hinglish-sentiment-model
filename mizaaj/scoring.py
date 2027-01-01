@@ -63,6 +63,16 @@ def bootstrap_interval(truth, guess, resamples: int, seed: int) -> tuple[float, 
     return _bootstrap(lambda rows: macro_f1(truth[rows], guess[rows]), len(truth), resamples, seed)
 
 
+def average_interval(truth, group: list, resamples: int, seed: int) -> tuple[float, float]:
+    """95% interval for the average macro F1 of the same model trained with several seeds."""
+    truth, group = np.asarray(truth), [np.asarray(guess) for guess in group]
+
+    def average(rows):
+        return sum(macro_f1(truth[rows], guess[rows]) for guess in group) / len(group)
+
+    return _bootstrap(average, len(truth), resamples, seed)
+
+
 def average_difference(
     truth, group_a: list, group_b: list, resamples: int, seed: int
 ) -> tuple[float, float, float]:
