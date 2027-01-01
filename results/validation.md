@@ -10,6 +10,9 @@ is only treated as real if its interval does not include 0.
 | hing-roberta-seed42 | 0.678 | 0.662 to 0.695 | +0.060 (+0.043 to +0.078) | 0.672 | 0.676 | 0.724 | 0.584 | 0.726 | 0 |
 | hing-roberta-seed44 | 0.675 | 0.659 to 0.692 | +0.057 (+0.040 to +0.076) | 0.670 | 0.672 | 0.713 | 0.593 | 0.719 | 0 |
 | hing-roberta-seed43 | 0.670 | 0.654 to 0.686 | +0.052 (+0.035 to +0.070) | 0.665 | 0.667 | 0.705 | 0.585 | 0.719 | 0 |
+| qwen-lora-seed43 | 0.642 | 0.626 to 0.659 | +0.024 (+0.009 to +0.040) | 0.639 | 0.637 | 0.653 | 0.577 | 0.696 | 0 |
+| qwen-lora-seed42 | 0.638 | 0.621 to 0.656 | +0.020 (+0.003 to +0.036) | 0.633 | 0.636 | 0.672 | 0.547 | 0.696 | 0 |
+| qwen-lora-seed44 | 0.632 | 0.615 to 0.649 | +0.014 (-0.002 to +0.031) | 0.625 | 0.636 | 0.681 | 0.508 | 0.708 | 0 |
 | baseline | 0.618 | 0.601 to 0.636 | reference | 0.615 | 0.614 | 0.628 | 0.551 | 0.675 | 0 |
 | most-common-label | 0.182 | 0.176 to 0.188 | -0.436 (-0.455 to -0.418) | 0.205 | 0.375 | 0.000 | 0.546 | 0.000 | 0 |
 
@@ -21,6 +24,7 @@ been used.
 | Model | Seeds | Mean macro F1 | Standard deviation |
 | --- | --- | --- | --- |
 | hing-roberta | 3 | not written yet | not written yet |
+| qwen-lora | 3 | not written yet | not written yet |
 
 ## Which labels get confused
 
@@ -47,6 +51,30 @@ been used.
 | true negative | 642 | 189 | 40 | 0 |
 | true neutral | 243 | 609 | 237 | 0 |
 | true positive | 64 | 194 | 685 | 0 |
+
+### qwen-lora-seed43
+
+|  | said negative | said neutral | said positive | invalid |
+| --- | --- | --- | --- | --- |
+| true negative | 580 | 262 | 29 | 0 |
+| true neutral | 250 | 649 | 190 | 0 |
+| true positive | 75 | 248 | 620 | 0 |
+
+### qwen-lora-seed42
+
+|  | said negative | said neutral | said positive | invalid |
+| --- | --- | --- | --- | --- |
+| true negative | 645 | 190 | 36 | 0 |
+| true neutral | 306 | 557 | 226 | 0 |
+| true positive | 98 | 202 | 643 | 0 |
+
+### qwen-lora-seed44
+
+|  | said negative | said neutral | said positive | invalid |
+| --- | --- | --- | --- | --- |
+| true negative | 673 | 142 | 56 | 0 |
+| true neutral | 332 | 465 | 292 | 0 |
+| true positive | 100 | 136 | 707 | 0 |
 
 ### baseline
 
@@ -85,3 +113,8 @@ been used.
 | hing-roberta | learning_rate=4e-05 | 42 | ok | 0.670 |
 | hing-roberta | learning_rate=2e-05 | 43 | ok | 0.670 |
 | hing-roberta | learning_rate=2e-05 | 44 | ok | 0.675 |
+| qwen-lora | learning_rate=0.0001 | 42 | ok | 0.638 |
+| qwen-lora | learning_rate=0.0002 | 42 | ok | 0.633 |
+| qwen-lora | learning_rate=0.0004 | 42 | ok | 0.614 |
+| qwen-lora | learning_rate=0.0001 | 43 | ok | 0.642 |
+| qwen-lora | learning_rate=0.0001 | 44 | ok | 0.632 |

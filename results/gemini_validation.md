@@ -24,6 +24,9 @@ For the final test we use the best prompt of each kind: **zero-shot-short** and 
 | hing-roberta-seed42 | 0.678 | 0.636 to 0.716 | 0.701 | 0.580 | 0.754 | 0 |
 | hing-roberta-seed44 | 0.673 | 0.632 to 0.711 | 0.684 | 0.588 | 0.747 | 0 |
 | hing-roberta-seed43 | 0.665 | 0.623 to 0.704 | 0.697 | 0.580 | 0.719 | 0 |
+| qwen-lora-seed42 | 0.664 | 0.621 to 0.702 | 0.697 | 0.589 | 0.706 | 0 |
+| qwen-lora-seed43 | 0.650 | 0.606 to 0.689 | 0.633 | 0.597 | 0.720 | 0 |
+| qwen-lora-seed44 | 0.633 | 0.590 to 0.676 | 0.665 | 0.516 | 0.719 | 0 |
 | baseline | 0.608 | 0.565 to 0.649 | 0.607 | 0.532 | 0.685 | 0 |
 | most-common-label | 0.182 | 0.166 to 0.197 | 0.000 | 0.547 | 0.000 | 0 |
 

@@ -63,6 +63,10 @@ What we chose, why, and what we rejected. Newest milestone last.
 | Recalculate values during training instead of storing them (`save_memory`) | The first Kaggle run failed. Measured on the real model, a batch of 32 with the longest tweets would need about 19 GB in half precision, and the GPU has 16 GB | Smaller batches: would differ from hing-roberta |
 | The quick check on a GPU also tries the largest real batch | The first version used only small batches, so it passed and the full run then failed | Checking small batches only |
 
+After the run: Qwen's best learning rate was the lowest of the three we tried, so a lower one might
+score a little higher. We kept to the planned three, the same number as hing-roberta. This is a
+limitation of the comparison. The numbers are in [results/validation.md](../results/validation.md).
+
 ## Milestone 5: Gemini (2027-01-01)
 
 These rules were written before any request was sent.

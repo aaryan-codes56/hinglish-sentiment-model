@@ -7,7 +7,7 @@
 
 *Mizaaj* (मिज़ाज) means mood or temperament. The project labels Hinglish (Hindi in English letters, mixed with English) as negative, neutral or positive.
 
-**Status:** the data check, the simple baseline, hing-roberta and the choice of Gemini's prompt are done. A small Qwen model with LoRA is being trained. Scores so far are on validation data only: see the [validation results](results/validation.md) and [Gemini's prompts](results/gemini_validation.md).
+**Status:** all four models are ready: a simple baseline, hing-roberta, a small Qwen model with LoRA, and Gemini with its prompts chosen. The final test comes next. Scores so far are on validation data only: see the [validation results](results/validation.md) and [Gemini's prompts](results/gemini_validation.md).
 
 ## Run it
 
@@ -20,8 +20,9 @@ uv run python -m mizaaj.report   # rebuilds reports/data_report.md
 uv run python -m mizaaj.baseline # trains the simple baseline (under a minute on a laptop)
 uv run python -m mizaaj.score    # rebuilds results/validation.md
 
-# fine-tuning: a quick check on a laptop; the full run is notebooks/kaggle_hing_roberta.ipynb
+# fine-tuning: a quick check on a laptop; the full runs are the notebooks in notebooks/
 uv run python -m mizaaj.finetune configs/hing_roberta.yaml --trial
+uv run python -m mizaaj.finetune configs/qwen_lora.yaml --trial
 ```
 
 ### Gemini
