@@ -39,7 +39,8 @@
 
 - **hing-roberta and Gemini:** the difference is +0.006, with a 95% interval from -0.010 to +0.022. That is no clear difference, in either direction.
 - **hing-roberta beat the rest clearly:** the small Qwen model, the baseline, and Gemini with a short prompt.
-- **Examples in the prompt matter:** Gemini scored 0.735 with 24 example tweets and 0.707 with a short prompt.
+- **Gemini depends on its prompt:** it scored 0.735 with longer instructions and 24 example tweets, and 0.707 with a short prompt. We changed both things at once, so we cannot say which one helped.
+- **Next to the original competition:** the best system there reached 75.0% weighted F1. Our published model has 73.5% here, but on a cleaned copy with fewer tweets, so the two are not directly comparable.
 
 The comparison was fixed [before any test score existed](configs/final.yaml), and each model answered the test tweets once.
 
@@ -59,23 +60,23 @@ Gemini finds more of the negative and positive tweets, but it often calls neutra
 | Fee for 1,000 comments | none | none | $0.08 to $0.43 |
 <!-- /speed -->
 
-Our times are from an Apple M3 laptop processor, one comment at a time. Gemini's time includes the trip over the internet from India. Its fee uses the paid prices of 1 January 2027, with 20 comments in a request or one. In a browser the small version is slower, at roughly 60 to 95 ms on the same laptop.
+Our times are from an Apple M3 laptop processor, one comment at a time. Gemini's time includes the trip over the internet from India. Its fee uses the paid prices of 1 January 2027, with 20 comments in a request or one. In a browser the small version is slower, at roughly 55 to 95 ms on the same laptop.
 
 Shrinking stores the weights as 8-bit numbers. It cost 0.007 macro F1 on the test tweets (95% interval -0.016 to +0.002). [More about size, speed and cost](results/ship.md).
 
 ## What we learned
 
-**The newer model did not win.** Qwen3.5-0.8B is newer, but hing-roberta had already read a lot of Hinglish. Qwen was best after two passes over the tweets, then got worse while it memorised them.
+**The newer model did not win.** Qwen3.5-0.8B is newer, but hing-roberta had already read a lot of Hinglish, which is probably why it did better. Qwen was best after two passes over the tweets, then got worse on new ones.
 
 ![Validation macro F1 after each pass over the training tweets](assets/readme/training.svg)
 
-**Many "mistakes" are not the model's fault.** We sorted 100 random mistakes of the published model by cause. Almost a third looked like wrong labels in the dataset.
+**Some "mistakes" may not be the model's fault.** We sorted 100 random mistakes of the published model by cause. Almost a third looked like wrong labels in the dataset.
 
 ![Causes of 100 mistakes](assets/readme/mistakes.svg)
 
-<sub>An AI assistant suggested the causes, and a person reviewed all 100 and made the final choice. Someone else might choose differently. <a href="results/errors.md">Details</a>.</sub>
+<sub>An AI assistant suggested the causes, and a person reviewed all 100 and made the final choice. Seeing a suggestion can sway a person, so the shares are rough. <a href="results/errors.md">Details</a>.</sub>
 
-**Spelling hardly matters.** Hinglish has no fixed spelling (*nahi*, *nahin*, *nhi*). Changing common words to other usual spellings in 1,844 test tweets had no clear effect on any model's score.
+**Other spellings made no clear difference.** Hinglish has no fixed spelling (*nahi*, *nahin*, *nhi*). Changing common words to other usual spellings in 1,844 test tweets had no clear effect on the score of any model we tested.
 
 ## How it works
 
@@ -100,6 +101,8 @@ flowchart LR
 - The dataset kept only tweets where both annotators agreed, so real comments are probably harder.
 - About a quarter of a small sample was not Hinglish. We kept such tweets in the test and [report them separately](results/test.md).
 - Gemini may have seen this public dataset in its own training.
+- We sent Gemini 20 tweets in each request, to stay inside the free limit. On 300 validation tweets we found no sign that this changes its score.
+- Both trained models got the same small number of tuning runs. Qwen was best at the lowest learning rate we tried, so a lower one might help it.
 - All models scored higher on the test tweets than on the validation tweets, so the test tweets are probably easier.
 - The model often misses sarcasm and mixed feelings. Do not use it to make decisions about people.
 

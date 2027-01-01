@@ -177,6 +177,21 @@ def test_the_whole_run_uses_only_validation_tweets_and_can_be_rebuilt(
     assert not [text for text in sent if text in saved]  # tweets are not copied into the log
 
 
+def test_only_replies_used_in_this_run_count_towards_its_dates(tmp_path):
+    path = tmp_path / "replies.jsonl"
+    days = iter([datetime(2026, 12, 31, 12, tzinfo=UTC), datetime(2027, 1, 1, 12, tzinfo=UTC)])
+    reply = {"text": "{}", "input_tokens": 1, "output_tokens": 1, "thought_tokens": 0}
+    day = [next(days)]
+    options = {"per_day": 9, "per_minute": 60, "now": lambda: day[0], "wait": lambda s: None}
+    first = Gemini(lambda system, text: reply, path, "m", **options)
+    first.ask("s", "validation")
+    day[0] = next(days)
+    first.ask("s", "final test")
+    again = Gemini(lambda system, text: pytest.fail("asked again"), path, "m", **options)
+    again.ask("s", "validation")
+    assert again.dates_used() == ("2026-12-31", "2026-12-31")
+
+
 # ---- Your piece: skipped until you write agreement(). ----
 
 

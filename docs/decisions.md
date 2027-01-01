@@ -134,3 +134,14 @@ After the run: the plain `int8` version lost just under 0.01 on validation, so t
 finer version was not tried. On validation the small drop is real: its interval does not include 0. The
 speed test was run again because the computer was very busy the first time. The numbers are in
 [results/ship.md](../results/ship.md).
+
+## Milestone 8: write-up (2027-01-01)
+
+| Choice | Why | Rejected |
+|---|---|---|
+| The README's tables and charts are built by `mizaaj/readme.py`, and a test compares the main numbers in its text with the saved results | A number cannot change in one place only | Typing numbers by hand |
+| Rebuild every report from a fresh copy of the public repo | It shows that the commands work for someone else | Trusting the copy on one laptop |
+| Say that Gemini depends on its prompt, not that examples help | The better prompt also had longer instructions, so we cannot separate the two | A stronger claim |
+
+The fresh copy rebuilt every report. One line was different: Gemini's validation report showed the wrong
+last day, because it also counted the replies from the final test. That is fixed and tested.
